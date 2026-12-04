@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlackBook SSC Vocab Reviser</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b131f;
+            --card-bg: #15202e;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --border-color: #2a3e52;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 25px 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Tabs */
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding-right: 55px;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 2px solid var(--border-color);
+            padding: 10px 24px;
+            border-radius: 9999px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-blue);
+            color: #000000;
+            border-color: var(--accent-blue);
+        }
+
+        /* Status & Batch Size Pills */
+        .header-section {
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-pills, .batch-pills-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .pill {
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            padding: 7px 18px;
+            border-radius: 9999px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .pill span {
+            color: var(--text-color);
+            font-weight: 700;
+        }
+
+        .batch-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .batch-pill {
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 18px;
+            border-radius: 9999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .batch-pill:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-color);
+        }
+
+        .batch-pill.active {
+            background-color: var(--accent-blue);
+            color: #000000;
+            border-color: var(--accent-blue);
+        }
+
+        /* Hamburger Menu Icon */
+        .menu-btn {
+            position: fixed;
+            top: 22px;
+            right: 30px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            z-index: 999;
+        }
+
+        .menu-btn:hover {
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        /* Sidebar Overlay & Panel */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -410px;
+            width: 410px;
+            max-width: 92vw;
+            height: 100%;
+            background-color: var(--card-bg);
+            border-left: 2px solid var(--border-color);
+            z-index: 1001;
+            padding: 28px;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.5);
+            transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .sidebar h2 {
+            font-size: 1.35rem;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar .close-sidebar {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .upload-section {
+            margin-bottom: 18px;
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .upload-section label {
+            display: block;
+            font-size: 0.88rem;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .cat-select {
+            width: 100%;
+            padding: 9px 10px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .file-upload-box {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: 1.5px dashed var(--accent-blue);
+            border-radius: 8px;
+            text-align: center;
+            color: var(--accent-blue);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .file-upload-box:hover {
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .upload-textarea {
+            width: 100%;
+            height: 110px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-color);
+            padding: 10px;
+            font-size: 0.82rem;
+            resize: vertical;
+            margin-bottom: 10px;
+            font-family: monospace;
+        }
+
+        .sidebar-btn {
+            background-color: var(--accent-blue);
+            color: #000;
+            border: none;
+            padding: 10px 15px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 0.92rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-btn.secondary {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .sidebar-btn.secondary:hover {
+            background-color: rgba(255,255,255,0.06);
+        }
+
+        /* Main Revision Card (Centered) */
+        .revision-card-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 10px 0 18px 0;
+            width: 100%;
+        }
+
+        .flashcard {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 820px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            text-align: center;
+            min-height: 360px;
+        }
+
+        .card-body {
+            padding: 40px 35px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .streak-indicator {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .streak-dots {
+            color: var(--accent-blue);
+            letter-spacing: 2px;
+        }
+
+        .main-word {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--text-color);
+            letter-spacing: 1px;
+            line-height: 1.2;
+            margin-top: 10px;
+        }
+
+        .part-of-speech {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 6px;
+            margin-bottom: 20px;
+        }
+
+        .show-meaning-btn {
+            background: none;
+            border: 2px solid var(--border-color);
+            color: var(--accent-blue);
+            padding: 10px 32px;
+            border-radius: 9999px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .show-meaning-btn:hover {
+            background-color: rgba(56, 189, 248, 0.12);
+            border-color: var(--accent-blue);
+        }
+
+        /* Expanded Meaning Details */
+        .meaning-details {
+            margin-top: 15px;
+            width: 100%;
+            display: none;
+            text-align: center;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 20px;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+            line-height: 1.5;
+        }
+
+        .detail-item span.label {
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        /* Action Buttons Inside Flashcard */
+        .card-footer-buttons {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            border-top: 1.5px solid var(--border-color);
+        }
+
+        .action-btn {
+            border: none;
+            padding: 18px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: filter 0.2s;
+        }
+
+        .action-btn:hover {
+            filter: brightness(1.12);
+        }
+
+        .forgot-btn {
+            background-color: var(--accent-red);
+            color: white;
+        }
+
+        .remembered-btn {
+            background-color: var(--accent-green);
+            color: white;
+        }
+
+        /* Empty / Batch Complete State */
+        .empty-state {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 820px;
+            padding: 55px 25px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .empty-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        .next-batch-btn {
+            background-color: var(--accent-blue);
+            color: #000000;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .next-batch-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .missed-note {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Keyboard Shortcuts */
+        .keyboard-shortcuts {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+        }
+
+        .key-badge {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 2px 7px;
+            border-radius: 4px;
+            color: var(--text-color);
+            font-weight: bold;
+        }
+
+        /* Bottom "All Saved Words" section */
+        .saved-words-section {
+            border-top: 2px solid var(--border-color);
+            padding-top: 30px;
+        }
+
+        .saved-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .saved-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .saved-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 240px;
+        }
+
+        .remove-all-btn {
+            background: none;
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .remove-all-btn:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .words-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 18px;
+        }
+
+        .word-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .delete-btn:hover {
+            color: var(--accent-red);
+        }
+
+        .grid-word {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-color);
+            padding-right: 20px;
+        }
+
+        .grid-detail {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .grid-detail strong {
+            color: var(--accent-blue);
+        }
+
+        .load-more-btn {
+            display: none;
+            margin: 25px auto 0 auto;
+            background: var(--card-bg);
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 10px 28px;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 600px) {
+            body { padding: 15px 12px; }
+            .main-word { font-size: 1.9rem; margin-top: 25px; }
+            .card-body { padding: 25px 15px; }
+            .streak-indicator { top: 12px; right: 15px; font-size: 0.8rem; }
+            .action-btn { padding: 15px 10px; font-size: 0.95rem; }
+            .words-grid { grid-template-columns: 1fr; }
+            .search-box { width: 100%; }
+            .saved-controls { width: 100%; flex-direction: column; align-items: stretch; }
+            .keyboard-shortcuts { display: none; }
+        }
+.brand-credit {
+            font-size: 0.85rem;
+            color: var(--accent-blue);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: inline-block;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+<div class="brand-credit">Created by Ankit Meena</div>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchCategory('synonyms')">Synonyms (0)</button>
+        <button class="tab-btn" onclick="switchCategory('idioms')">Idioms (0)</button>
+        <button class="tab-btn" onclick="switchCategory('oneword')">One Word (0)</button>
+        <button class="tab-btn" onclick="switchCategory('antonyms')">Antonyms (0)</button>
+    </div>
+
+    <div class="header-section">
+        <div class="section-title">
+            <i class="fa-solid fa-rotate"></i> Words - spaced revision (<span id="current-cat-label">Synonyms</span>)
+        </div>
+        <div class="status-pills">
+            <div class="pill"><span id="pill-due">0</span> due now</div>
+            <div class="pill"><span id="pill-saved">0</span> words saved</div>
+            <div class="pill"><span id="pill-learnt">0</span> learnt</div>
+            <div class="pill">Batch Progress: <span id="pill-reviewed">0</span> / <span id="pill-target">100</span></div>
+        </div>
+        <div class="batch-pills-row">
+            <span class="batch-label">Target Batch Size:</span>
+            <button class="batch-pill" onclick="setBatchSize(10)">10</button>
+            <button class="batch-pill" onclick="setBatchSize(20)">20</button>
+            <button class="batch-pill" onclick="setBatchSize(50)">50</button>
+            <button class="batch-pill active" onclick="setBatchSize(100)">100</button>
+        </div>
+    </div>
+
+    <button class="menu-btn" onclick="toggleSidebar()" title="Upload & Backup">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <button class="close-sidebar" onclick="toggleSidebar()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <h2><i class="fa-solid fa-gears"></i> Settings & Import</h2>
+
+        <div class="upload-section">
+            <label for="uploadCatSelect">1. Select Section:</label>
+            <select id="uploadCatSelect" class="cat-select">
+                <option value="synonyms">Synonyms</option>
+                <option value="idioms">Idioms</option>
+                <option value="oneword">One Word</option>
+                <option value="antonyms">Antonyms</option>
+            </select>
+
+            <label>2. Upload .json File Directly:</label>
+            <label for="sectionJsonFile" class="file-upload-box">
+                <i class="fa-solid fa-file-code"></i> Choose .json File
+            </label>
+            <input type="file" id="sectionJsonFile" style="display:none;" accept=".json" onchange="importSectionJsonFile(this)">
+
+            <label>OR Paste JSON Text:</label>
+            <textarea id="bulkInput" class="upload-textarea" placeholder='[{"word":"ABANDON","part":"Verb","hindi":"त्याग देना","eng":"To leave completely","syn":"Forsake, Leave","ant":"Retain, Keep","ex":"He abandoned the car."}]'></textarea>
+            <button class="sidebar-btn" onclick="importWords()"><i class="fa-solid fa-plus"></i> Import Pasted JSON</button>
+        </div>
+
+        <button class="sidebar-btn secondary" onclick="downloadMasterJson()"><i class="fa-solid fa-download"></i> Download Master File (words.json)</button>
+        <button class="sidebar-btn secondary" onclick="downloadFullBackup()"><i class="fa-solid fa-shield-halved"></i> Download Personal Progress Backup</button>
+        <button class="sidebar-btn secondary" onclick="triggerBackupRestore()"><i class="fa-solid fa-upload"></i> Restore Backup File</button>
+        <input type="file" id="importBackupFile" style="display:none;" accept=".json" onchange="restoreBackup(this)">
+    </div>
+
+    <div class="revision-card-container">
+        <div class="flashcard" id="flashcard">
+            <div class="card-body">
+                <div class="streak-indicator">Streak: <span class="streak-dots" id="card-streak">○○○○○</span> <span id="card-streak-num">(0/5)</span></div>
+                <div class="main-word" id="card-word">-</div>
+                <div class="part-of-speech" id="card-part"></div>
+                
+                <button class="show-meaning-btn" id="show-btn" onclick="revealMeaning()">Show Meaning</button>
+
+                <div class="meaning-details" id="meaning-details">
+                    <div class="detail-item"><span class="label">Hindi Meaning:</span> <span id="card-hindi">-</span></div>
+                    <div class="detail-item"><span class="label">English Meaning:</span> <span id="card-eng">-</span></div>
+                    <div class="detail-item"><span class="label">Synonyms:</span> <span id="card-syn">-</span></div>
+                    <div class="detail-item"><span class="label">Antonyms:</span> <span id="card-ant">-</span></div>
+                    <div class="detail-item"><span class="label">Example:</span> <span id="card-ex">-</span></div>
+                </div>
+            </div>
+            
+            <div class="card-footer-buttons" id="card-buttons">
+                <button class="action-btn forgot-btn" onclick="handleResponse(false)"><i class="fa-solid fa-xmark"></i> Forgot</button>
+                <button class="action-btn remembered-btn" onclick="handleResponse(true)"><i class="fa-solid fa-check"></i> Remembered</button>
+            </div>
+        </div>
+
+        <div class="empty-state" id="all-done-state">
+            <div class="empty-title">All done for now 🎉</div>
+            <button class="next-batch-btn" id="nextBatchBtn" onclick="startNextBatch()">Next Batch →</button>
+            <div class="missed-note" id="missedNote"></div>
+        </div>
+    </div>
+
+    <div class="keyboard-shortcuts">
+        <span><kbd class="key-badge">Space</kbd> Show Meaning</span>
+        <span><kbd class="key-badge">←</kbd> Forgot</span>
+        <span><kbd class="key-badge">→</kbd> Remembered</span>
+    </div>
+
+    <div class="saved-words-section">
+        <div class="saved-header">
+            <div class="saved-title">All saved words</div>
+            <div class="saved-controls">
+                <input type="text" id="searchInput" class="search-box" placeholder="Search word..." oninput="resetAndRenderGrid()">
+                <button class="remove-all-btn" onclick="removeAllWords()"><i class="fa-solid fa-trash"></i> Remove all</button>
+            </div>
+        </div>
+        <div class="words-grid" id="all-words-grid"></div>
+        <button id="loadMoreBtn" class="load-more-btn" onclick="loadMoreWords()">Load More</button>
+    </div>
+
+    <script>
+        let db = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
+        let missedQueue = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
+        let currentCategory = 'synonyms';
+        let batchSize = 100;
+        let currentQueue = [];
+        let currentWordIndex = -1;
+        let batchReviewedCount = 0;
+        let showMeaningVisible = false;
+        let visibleGridLimit = 40;
+
+        // Load personal data from browser storage
+        if (localStorage.getItem('ssc_blackbook_db')) {
+            try {
+                db = Object.assign(db, JSON.parse(localStorage.getItem('ssc_blackbook_db')));
+            } catch (e) {}
+        }
+        if (localStorage.getItem('ssc_blackbook_missed')) {
+            try {
+                missedQueue = Object.assign(missedQueue, JSON.parse(localStorage.getItem('ssc_blackbook_missed')));
+            } catch (e) {}
+        }
+        if (localStorage.getItem('ssc_blackbook_batchSize')) {
+            batchSize = parseInt(localStorage.getItem('ssc_blackbook_batchSize')) || 100;
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('ssc_blackbook_db', JSON.stringify(db));
+            localStorage.setItem('ssc_blackbook_missed', JSON.stringify(missedQueue));
+            localStorage.setItem('ssc_blackbook_batchSize', batchSize.toString());
+        }
+
+        // Auto-sync words from GitHub words.json without touching user's personal progress
+        async function syncMasterWords() {
+            try {
+                const response = await fetch('words.json?t=' + new Date().getTime());
+                if (!response.ok) return;
+                const masterData = await response.json();
+                let updated = false;
+
+                ['synonyms', 'idioms', 'oneword', 'antonyms'].forEach(cat => {
+                    if (Array.isArray(masterData[cat])) {
+                        const existingSet = new Set((db[cat] || []).map(item => item.word.toLowerCase().trim()));
+                        masterData[cat].forEach(mItem => {
+                            if (!mItem.word) return;
+                            const key = mItem.word.toLowerCase().trim();
+                            if (!existingSet.has(key)) {
+                                db[cat].push({
+                                    word: mItem.word,
+                                    part: mItem.part || '',
+                                    hindi: mItem.hindi || '',
+                                    eng: mItem.eng || '',
+                                    syn: mItem.syn || '',
+                                    ant: mItem.ant || '',
+                                    ex: mItem.ex || '',
+                                    streak: 0
+                                });
+                                existingSet.add(key);
+                                updated = true;
+                            }
+                        });
+                    }
+                });
+
+                if (updated) {
+                    saveToStorage();
+                    switchCategory(currentCategory);
+                }
+            } catch (err) {}
+        }
+
+        function setBatchSize(size) {
+            batchSize = size;
+            saveToStorage();
+            updateBatchPillsUI();
+            startNextBatch();
+        }
+
+        function updateBatchPillsUI() {
+            document.querySelectorAll('.batch-pill').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.innerText) === batchSize);
+            });
+            document.getElementById('pill-target').innerText = batchSize;
+        }
+
+        function switchCategory(cat) {
+            currentCategory = cat;
+            showMeaningVisible = false;
+            visibleGridLimit = 40;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('uploadCatSelect').value = cat;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            let activeIndex = ['synonyms', 'idioms', 'oneword', 'antonyms'].indexOf(cat);
+            document.querySelectorAll('.tab-btn')[activeIndex].classList.add('active');
+            document.getElementById('current-cat-label').innerText = capitalize(cat);
+
+            updateBatchPillsUI();
+            startNextBatch();
+            renderSavedGrid();
+        }
+
+        function capitalize(s) {
+            if (s === 'oneword') return 'One Word';
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('open');
+        }
+
+        function startNextBatch() {
+            let activeSet = db[currentCategory] || [];
+            let duePool = activeSet.filter(w => (w.streak || 0) < 5);
+
+            // 1. Prioritize words forgotten in previous batches
+            let prevMissedNames = new Set((missedQueue[currentCategory] || []).map(w => w.toLowerCase().trim()));
+            let priorityWords = duePool.filter(w => prevMissedNames.has(w.word.toLowerCase().trim()));
+            let otherWords = duePool.filter(w => !prevMissedNames.has(w.word.toLowerCase().trim()));
+
+            shuffle(priorityWords);
+            shuffle(otherWords);
+
+            let combined = [...priorityWords, ...otherWords];
+            currentQueue = combined.slice(0, batchSize);
+            currentWordIndex = currentQueue.length > 0 ? 0 : -1;
+            batchReviewedCount = 0;
+
+            updateUIPills();
+            showNextWord();
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showNextWord() {
+            const card = document.getElementById('flashcard');
+            const emptyState = document.getElementById('all-done-state');
+
+            if (currentWordIndex === -1 || currentWordIndex >= currentQueue.length) {
+                card.style.display = 'none';
+                emptyState.style.display = 'flex';
+                
+                let dueCount = (db[currentCategory] || []).filter(w => (w.streak || 0) < 5).length;
+                let missedCount = (missedQueue[currentCategory] || []).length;
+                document.getElementById('nextBatchBtn').style.display = dueCount > 0 ? 'inline-block' : 'none';
+                document.getElementById('missedNote').innerText = missedCount > 0 
+                    ? `${missedCount} forgot word(s) will be included in the next batch.` 
+                    : (dueCount > 0 ? 'Click Next Batch to practice another random set.' : 'All words in this section are learnt!');
+                return;
+            }
+
+            card.style.display = 'flex';
+            emptyState.style.display = 'none';
+
+            let wordItem = currentQueue[currentWordIndex];
+            document.getElementById('card-word').innerText = wordItem.word || '-';
+            document.getElementById('card-part').innerText = wordItem.part ? `Part of Speech: ${wordItem.part}` : '';
+
+            let streak = wordItem.streak || 0;
+            document.getElementById('card-streak').innerText = "●".repeat(streak) + "○".repeat(5 - streak);
+            document.getElementById('card-streak-num').innerText = `(${streak}/5)`;
+
+            document.getElementById('meaning-details').style.display = 'none';
+            document.getElementById('card-buttons').style.display = 'none';
+            document.getElementById('show-btn').style.display = 'inline-block';
+            showMeaningVisible = false;
+        }
+
+        function revealMeaning() {
+            let wordItem = currentQueue[currentWordIndex];
+            if (!wordItem) return;
+
+            document.getElementById('card-hindi').innerText = wordItem.hindi || '-';
+            document.getElementById('card-eng').innerText = wordItem.eng || '-';
+            document.getElementById('card-syn').innerText = wordItem.syn || '-';
+            document.getElementById('card-ant').innerText = wordItem.ant || '-';
+            document.getElementById('card-ex').innerText = wordItem.ex || '-';
+
+            document.getElementById('meaning-details').style.display = 'block';
+            document.getElementById('card-buttons').style.display = 'grid';
+            document.getElementById('show-btn').style.display = 'none';
+            showMeaningVisible = true;
+        }
+
+        function handleResponse(remembered) {
+            if (currentWordIndex === -1) return;
+
+            let targetWord = currentQueue[currentWordIndex].word;
+            let origItem = db[currentCategory].find(w => w.word === targetWord);
+            
+            if (origItem) {
+                if (remembered) {
+                    origItem.streak = (origItem.streak || 0) + 1;
+                    // Remove from missedQueue if remembered
+                    missedQueue[currentCategory] = (missedQueue[currentCategory] || []).filter(
+                        w => w.toLowerCase().trim() !== targetWord.toLowerCase().trim()
+                    );
+                } else {
+                    origItem.streak = 0;
+                    // Add to missedQueue for next batch
+                    if (!missedQueue[currentCategory]) missedQueue[currentCategory] = [];
+                    if (!missedQueue[currentCategory].some(w => w.toLowerCase().trim() === targetWord.toLowerCase().trim())) {
+                        missedQueue[currentCategory].push(targetWord);
+                    }
+                }
+            }
+
+            batchReviewedCount++;
+            saveToStorage();
+
+            currentWordIndex++;
+            updateUIPills();
+            renderSavedGrid();
+            showNextWord();
+        }
+
+        function processImportedArray(parsed, targetCat) {
+            if (!Array.isArray(parsed)) parsed = [parsed];
+            let addedCount = 0;
+            const existingSet = new Set((db[targetCat] || []).map(item => item.word.toLowerCase().trim()));
+
+            parsed.forEach(item => {
+                if (!item.word) return;
+                const key = item.word.toLowerCase().trim();
+                if (!existingSet.has(key)) {
+                    db[targetCat].push({
+                        word: item.word,
+                        part: item.part || '',
+                        hindi: item.hindi || '',
+                        eng: item.eng || '',
+                        syn: item.syn || '',
+                        ant: item.ant || '',
+                        ex: item.ex || '',
+                        streak: item.streak || 0
+                    });
+                    existingSet.add(key);
+                    addedCount++;
+                }
+            });
+
+            saveToStorage();
+            toggleSidebar();
+            switchCategory(targetCat);
+            alert(`${addedCount} new words added to ${capitalize(targetCat)}!`);
+        }
+
+        function importWords() {
+            const rawText = document.getElementById('bulkInput').value.trim();
+            const targetCat = document.getElementById('uploadCatSelect').value;
+            if (!rawText) return alert("Pehle JSON text paste karo!");
+
+            try {
+                let parsed = JSON.parse(rawText);
+                document.getElementById('bulkInput').value = '';
+                processImportedArray(parsed, targetCat);
+            } catch (e) {
+                alert("JSON format galat hai! Kripya sahi format paste karein.");
+            }
+        }
+
+        function importSectionJsonFile(input) {
+            const file = input.files[0];
+            const targetCat = document.getElementById('uploadCatSelect').value;
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // Support both direct array [...] and object { synonyms: [...] }
+                    const listToImport = Array.isArray(parsed) ? parsed : (parsed[targetCat] || []);
+                    input.value = '';
+                    processImportedArray(listToImport, targetCat);
+                } catch (err) {
+                    alert("Invalid JSON file!");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function deleteWord(indexInDb) {
+            db[currentCategory].splice(indexInDb, 1);
+            saveToStorage();
+            updateUIPills();
+            renderSavedGrid();
+        }
+
+        function removeAllWords() {
+            if (confirm(`Kya tum sach mein ${capitalize(currentCategory)} ke saare words delete karna chahte ho?`)) {
+                db[currentCategory] = [];
+                missedQueue[currentCategory] = [];
+                saveToStorage();
+                switchCategory(currentCategory);
+            }
+        }
+
+        // Download clean master file (without personal streak) for GitHub
+        function downloadMasterJson() {
+            let cleanDb = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
+            ['synonyms', 'idioms', 'oneword', 'antonyms'].forEach(cat => {
+                cleanDb[cat] = (db[cat] || []).map(({ streak, ...rest }) => rest);
+            });
+            triggerDownload(cleanDb, "words.json");
+        }
+
+        // Download full personal backup (with streak & missed words)
+        function downloadFullBackup() {
+            let fullBackup = { db, missedQueue, batchSize };
+            triggerDownload(fullBackup, "my_personal_progress_backup.json");
+        }
+
+        function triggerDownload(obj, filename) {
+            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(obj, null, 2));
+            let dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", filename);
+            dlAnchorElem.click();
+        }
+
+        function triggerBackupRestore() {
+            document.getElementById('importBackupFile').click();
+        }
+
+        function restoreBackup(input) {
+            let file = input.files[0];
+            if (!file) return;
+
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let imported = JSON.parse(e.target.result);
+                    if (imported.db) {
+                        db = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, imported.db);
+                        missedQueue = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, imported.missedQueue || {});
+                    } else {
+                        db = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, imported);
+                    }
+                    saveToStorage();
+                    switchCategory(currentCategory);
+                    alert("Backup successfully restore ho gaya!");
+                    toggleSidebar();
+                } catch (err) {
+                    alert("Galat backup file!");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function updateUIPills() {
+            document.querySelectorAll('.tab-btn')[0].innerText = `Synonyms (${db.synonyms.length})`;
+            document.querySelectorAll('.tab-btn')[1].innerText = `Idioms (${db.idioms.length})`;
+            document.querySelectorAll('.tab-btn')[2].innerText = `One Word (${db.oneword.length})`;
+            document.querySelectorAll('.tab-btn')[3].innerText = `Antonyms (${db.antonyms.length})`;
+
+            let activeSet = db[currentCategory] || [];
+            let total = activeSet.length;
+            let learnt = activeSet.filter(w => (w.streak || 0) >= 5).length;
+            let dueNow = total - learnt;
+
+            document.getElementById('pill-due').innerText = dueNow;
+            document.getElementById('pill-saved').innerText = total;
+            document.getElementById('pill-learnt').innerText = learnt;
+            document.getElementById('pill-reviewed').innerText = batchReviewedCount;
+            document.getElementById('pill-target').innerText = currentQueue.length || batchSize;
+        }
+
+        function resetAndRenderGrid() {
+            visibleGridLimit = 40;
+            renderSavedGrid();
+        }
+
+        function loadMoreWords() {
+            visibleGridLimit += 60;
+            renderSavedGrid();
+        }
+
+        function renderSavedGrid() {
+            let container = document.getElementById('all-words-grid');
+            let loadMoreBtn = document.getElementById('loadMoreBtn');
+            let query = document.getElementById('searchInput').value.toLowerCase().trim();
+            container.innerHTML = '';
+
+            let activeSet = db[currentCategory] || [];
+            let filtered = activeSet.map((item, idx) => ({ item, idx })).filter(obj => {
+                if (!query) return true;
+                return (obj.item.word || '').toLowerCase().includes(query) ||
+                       (obj.item.hindi || '').toLowerCase().includes(query) ||
+                       (obj.item.eng || '').toLowerCase().includes(query);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; color: var(--text-muted); text-align: center; padding: 20px;">Koi word nahi mila. Upar ☰ menu se .json file upload karo.</div>`;
+                loadMoreBtn.style.display = 'none';
+                return;
+            }
+
+            let toShow = filtered.slice(0, visibleGridLimit);
+            toShow.forEach(({ item, idx }) => {
+                let card = document.createElement('div');
+                card.className = 'word-card';
+
+                let details = '';
+                if (item.hindi) details += `<strong>Hindi:</strong> ${item.hindi}<br>`;
+                if (item.eng) details += `<strong>Eng:</strong> ${item.eng}<br>`;
+                if (item.syn) details += `<strong>Syn:</strong> ${item.syn}<br>`;
+                if (item.ant) details += `<strong>Ant:</strong> ${item.ant}<br>`;
+                let s = item.streak || 0;
+                details += `<strong>Streak:</strong> ${"●".repeat(s)}${"○".repeat(5 - s)} (${s}/5)`;
+
+                card.innerHTML = `
+                    <button class="delete-btn" onclick="deleteWord(${idx})">×</button>
+                    <div class="grid-word">${item.word}</div>
+                    <div class="grid-detail">${details}</div>
+                `;
+                container.appendChild(card);
+            });
+
+            loadMoreBtn.style.display = filtered.length > visibleGridLimit ? 'block' : 'none';
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (document.activeElement.tagName === "TEXTAREA" || document.activeElement.tagName === "INPUT") return;
+            if (event.code === 'Space') {
+                event.preventDefault();
+                if (!showMeaningVisible) revealMeaning();
+            } else if (event.code === 'ArrowLeft' && showMeaningVisible) {
+                handleResponse(false);
+            } else if (event.code === 'ArrowRight' && showMeaningVisible) {
+                handleResponse(true);
+            }
+        });
+
+        window.onload = async function() {
+            switchCategory('synonyms');
+            await syncMasterWords();
+        };
+    </script>
+</body>
+</html>
