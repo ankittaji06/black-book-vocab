@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BlackBook SSC Vocab Reviser</title>
+    <title>Vocab Corner — BlackBook SSC Vocab Reviser</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -320,13 +320,41 @@
         }
 
         .card-body {
-            padding: 40px 35px;
+            padding: 48px 35px 40px;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             position: relative;
+        }
+
+        /* Save Word Button in Top-Left Corner of Card */
+        .bookmark-btn {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1.5px solid var(--border-color);
+            color: var(--text-color);
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 5;
+        }
+
+        .bookmark-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .bookmark-btn.saved {
+            background: rgba(250, 204, 21, 0.15);
+            border-color: #facc15;
+            color: #facc15;
         }
 
         .streak-indicator {
@@ -348,7 +376,7 @@
             color: var(--text-color);
             letter-spacing: 1px;
             line-height: 1.2;
-            margin-top: 10px;
+            margin-top: 14px;
         }
 
         .part-of-speech {
@@ -499,6 +527,7 @@
         .saved-words-section {
             border-top: 2px solid var(--border-color);
             padding-top: 30px;
+            flex-grow: 1;
         }
 
         .saved-header {
@@ -531,21 +560,6 @@
             width: 240px;
         }
 
-        .remove-all-btn {
-            background: none;
-            border: 1px solid var(--accent-red);
-            color: var(--accent-red);
-            padding: 7px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.88rem;
-        }
-
-        .remove-all-btn:hover {
-            background: rgba(239, 68, 68, 0.15);
-        }
-
         .words-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -561,21 +575,6 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-        }
-
-        .delete-btn {
-            position: absolute;
-            top: 12px;
-            right: 14px;
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 1.2rem;
-        }
-
-        .delete-btn:hover {
-            color: var(--accent-red);
         }
 
         .grid-word {
@@ -595,6 +594,23 @@
             color: var(--accent-blue);
         }
 
+        .mini-remove-btn {
+            margin-top: 8px;
+            align-self: flex-start;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mini-remove-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
         .load-more-btn {
             display: none;
             margin: 25px auto 0 auto;
@@ -610,37 +626,30 @@
         /* Mobile Optimization */
         @media (max-width: 600px) {
             body { padding: 15px 12px; }
-            .main-word { font-size: 1.9rem; margin-top: 25px; }
-            .card-body { padding: 25px 15px; }
-            .streak-indicator { top: 12px; right: 15px; font-size: 0.8rem; }
+            .main-word { font-size: 1.9rem; margin-top: 32px; }
+            .card-body { padding: 45px 15px 25px; }
+            .streak-indicator { top: 14px; right: 15px; font-size: 0.8rem; }
+            .bookmark-btn { top: 12px; left: 14px; padding: 5px 11px; font-size: 0.8rem; }
             .action-btn { padding: 15px 10px; font-size: 0.95rem; }
             .words-grid { grid-template-columns: 1fr; }
             .search-box { width: 100%; }
             .saved-controls { width: 100%; flex-direction: column; align-items: stretch; }
             .keyboard-shortcuts { display: none; }
         }
-.brand-credit {
-            font-size: 0.85rem;
-            color: var(--accent-blue);
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-            display: inline-block;
-            opacity: 0.9;
-        }
     </style>
 </head>
 <body>
-<div style="text-align: center; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.5px; margin: 12px 0;">
-    Vocab Corner
-</div>
+    <div style="text-align: center; font-size: 1.65rem; font-weight: 800; letter-spacing: 0.5px; margin: 6px 0 16px;">
+        Vocab Corner
+    </div>
+
     <div class="tabs">
         <button class="tab-btn active" onclick="switchCategory('synonyms')">Synonyms (0)</button>
         <button class="tab-btn" onclick="switchCategory('idioms')">Idioms (0)</button>
         <button class="tab-btn" onclick="switchCategory('oneword')">One Word (0)</button>
         <button class="tab-btn" onclick="switchCategory('antonyms')">Antonyms (0)</button>
-        <button class="tab-btn" onclick="switchCategory('saved')">Saved Words</button>
-        <button class="tab-btn" onclick="switchCategory('forgot')">Forgot Words</button>
+        <button class="tab-btn" onclick="switchCategory('saved')">Saved Words (0)</button>
+        <button class="tab-btn" onclick="switchCategory('forgot')">Forgot Words (0)</button>
     </div>
 
     <div class="header-section">
@@ -702,6 +711,7 @@
     <div class="revision-card-container">
         <div class="flashcard" id="flashcard">
             <div class="card-body">
+                <button id="bookmarkBtn" class="bookmark-btn" type="button" onclick="toggleSavedWord()">☆ Save</button>
                 <div class="streak-indicator">Streak: <span class="streak-dots" id="card-streak">○○○○○</span> <span id="card-streak-num">(0/5)</span></div>
                 <div class="main-word" id="card-word">-</div>
                 <div class="part-of-speech" id="card-part"></div>
@@ -724,7 +734,7 @@
         </div>
 
         <div class="empty-state" id="all-done-state">
-            <div class="empty-title">All done for now 🎉</div>
+            <div class="empty-title" id="emptyStateTitle">All done for now 🎉</div>
             <button class="next-batch-btn" id="nextBatchBtn" onclick="startNextBatch()">Next Batch →</button>
             <div class="missed-note" id="missedNote"></div>
         </div>
@@ -738,19 +748,29 @@
 
     <div class="saved-words-section">
         <div class="saved-header">
-            <div class="saved-title">All saved words</div>
+            <div class="saved-title" id="bottomSectionTitle">All saved words</div>
             <div class="saved-controls">
                 <input type="text" id="searchInput" class="search-box" placeholder="Search word..." oninput="resetAndRenderGrid()">
-                
             </div>
         </div>
         <div class="words-grid" id="all-words-grid"></div>
         <button id="loadMoreBtn" class="load-more-btn" onclick="loadMoreWords()">Load More</button>
     </div>
 
+    <footer style="text-align: center; padding: 20px 10px; margin-top: 30px; font-size: 0.85rem; opacity: 0.75; border-top: 1px solid rgba(128,128,128,0.2);">
+        © 2026 <strong>Vocab Corner</strong> • All Rights Reserved<br>
+        Powered by <strong>Ankit</strong>
+    </footer>
+
     <script>
+        const MAIN_CATS = ['synonyms', 'idioms', 'oneword', 'antonyms'];
+        const ALL_TABS = ['synonyms', 'idioms', 'oneword', 'antonyms', 'saved', 'forgot'];
+
         let db = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
         let missedQueue = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
+        let importantWords = [];
+        let forgotWordsList = [];
+
         let currentCategory = 'synonyms';
         let batchSize = 100;
         let currentQueue = [];
@@ -761,30 +781,40 @@
 
         // Load personal data from browser storage
         if (localStorage.getItem('ssc_blackbook_db')) {
-            try {
-                db = Object.assign(db, JSON.parse(localStorage.getItem('ssc_blackbook_db')));
-            } catch (e) {}
+            try { db = Object.assign(db, JSON.parse(localStorage.getItem('ssc_blackbook_db'))); } catch (e) {}
         }
         if (localStorage.getItem('ssc_blackbook_missed')) {
-            try {
-                missedQueue = Object.assign(missedQueue, JSON.parse(localStorage.getItem('ssc_blackbook_missed')));
-            } catch (e) {}
+            try { missedQueue = Object.assign(missedQueue, JSON.parse(localStorage.getItem('ssc_blackbook_missed'))); } catch (e) {}
+        }
+        if (localStorage.getItem('ssc_blackbook_important_words')) {
+            try { importantWords = JSON.parse(localStorage.getItem('ssc_blackbook_important_words')) || []; } catch (e) {}
+        }
+        if (localStorage.getItem('ssc_blackbook_forgot_words')) {
+            try { forgotWordsList = JSON.parse(localStorage.getItem('ssc_blackbook_forgot_words')) || []; } catch (e) {}
         }
         if (localStorage.getItem('ssc_blackbook_batchSize')) {
             batchSize = parseInt(localStorage.getItem('ssc_blackbook_batchSize')) || 100;
         }
+        if (localStorage.getItem('ssc_blackbook_last_cat')) {
+            const savedCat = localStorage.getItem('ssc_blackbook_last_cat');
+            if (ALL_TABS.includes(savedCat)) currentCategory = savedCat;
+        }
 
         function saveToStorage() {
-         localStorage.setItem('ssc_blackbook_db', JSON.stringify(db));
-         localStorage.setItem('ssc_blackbook_missed', JSON.stringify(missedQueue));
-         localStorage.setItem('ssc_blackbook_batchSize', batchSize.toString());
-         localStorage.setItem('ssc_blackbook_session_' + currentCategory, JSON.stringify({
-             currentQueue,
-             currentWordIndex,
-             batchReviewedCount
-         }));
-     }
-        // Auto-sync words from GitHub words.json without touching user's personal progress
+            localStorage.setItem('ssc_blackbook_db', JSON.stringify(db));
+            localStorage.setItem('ssc_blackbook_missed', JSON.stringify(missedQueue));
+            localStorage.setItem('ssc_blackbook_important_words', JSON.stringify(importantWords));
+            localStorage.setItem('ssc_blackbook_forgot_words', JSON.stringify(forgotWordsList));
+            localStorage.setItem('ssc_blackbook_batchSize', batchSize.toString());
+            localStorage.setItem('ssc_blackbook_last_cat', currentCategory);
+            localStorage.setItem('ssc_blackbook_session_' + currentCategory, JSON.stringify({
+                currentQueue,
+                currentWordIndex,
+                batchReviewedCount
+            }));
+        }
+
+        // Auto-sync words from GitHub words.json without resetting active batch
         async function syncMasterWords() {
             try {
                 const response = await fetch('words.json?t=' + new Date().getTime());
@@ -792,7 +822,7 @@
                 const masterData = await response.json();
                 let updated = false;
 
-                ['synonyms', 'idioms', 'oneword', 'antonyms'].forEach(cat => {
+                MAIN_CATS.forEach(cat => {
                     if (Array.isArray(masterData[cat])) {
                         const existingSet = new Set((db[cat] || []).map(item => item.word.toLowerCase().trim()));
                         masterData[cat].forEach(mItem => {
@@ -818,9 +848,19 @@
 
                 if (updated) {
                     saveToStorage();
-                    switchCategory(currentCategory);
+                    updateUIPills();
+                    renderSavedGrid();
+                    if (!currentQueue || currentQueue.length === 0) {
+                        switchCategory(currentCategory);
+                    }
                 }
             } catch (err) {}
+        }
+
+        function getActiveSourceList(cat) {
+            if (cat === 'saved') return importantWords;
+            if (cat === 'forgot') return forgotWordsList;
+            return db[cat] || [];
         }
 
         function setBatchSize(size) {
@@ -837,39 +877,61 @@
             document.getElementById('pill-target').innerText = batchSize;
         }
 
-       function switchCategory(cat) {
-         currentCategory = cat;
-         showMeaningVisible = false;
-         visibleGridLimit = 40;
-         document.getElementById('searchInput').value = '';
-         document.getElementById('uploadCatSelect').value = cat;
+        function switchCategory(cat) {
+            currentCategory = cat;
+            showMeaningVisible = false;
+            visibleGridLimit = 40;
+            document.getElementById('searchInput').value = '';
+            if (MAIN_CATS.includes(cat)) {
+                document.getElementById('uploadCatSelect').value = cat;
+            }
 
-         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-         let activeIndex = ['synonyms', 'idioms', 'oneword', 'antonyms'].indexOf(cat);
-         document.querySelectorAll('.tab-btn')[activeIndex].classList.add('active');
-         document.getElementById('current-cat-label').innerText = capitalize(cat);
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            let activeIndex = ALL_TABS.indexOf(cat);
+            if (activeIndex > -1) {
+                document.querySelectorAll('.tab-btn')[activeIndex].classList.add('active');
+            }
+            document.getElementById('current-cat-label').innerText = capitalize(cat);
 
-         updateBatchPillsUI();
+            if (cat === 'saved') {
+                document.getElementById('bottomSectionTitle').innerText = 'Saved Words (Important)';
+            } else if (cat === 'forgot') {
+                document.getElementById('bottomSectionTitle').innerText = 'Forgot Words (Practice List)';
+            } else {
+                document.getElementById('bottomSectionTitle').innerText = 'All saved words';
+            }
 
-         let savedSession = null;
-         try {
-             savedSession = JSON.parse(localStorage.getItem('ssc_blackbook_session_' + cat));
-         } catch (e) {}
+            updateBatchPillsUI();
 
-         if (savedSession && Array.isArray(savedSession.currentQueue) && savedSession.currentQueue.length > 0 && savedSession.currentWordIndex < savedSession.currentQueue.length) {
-             currentQueue = savedSession.currentQueue;
-             currentWordIndex = savedSession.currentWordIndex;
-             batchReviewedCount = savedSession.batchReviewedCount || 0;
-             updateUIPills();
-             showNextWord();
-         } else {
-             startNextBatch();
-         }
+            let savedSession = null;
+            try {
+                savedSession = JSON.parse(localStorage.getItem('ssc_blackbook_session_' + cat));
+            } catch (e) {}
 
-         renderSavedGrid();
-     }
+            if (
+                savedSession &&
+                Array.isArray(savedSession.currentQueue) &&
+                savedSession.currentQueue.length > 0 &&
+                savedSession.currentWordIndex >= 0 &&
+                savedSession.currentWordIndex < savedSession.currentQueue.length
+            ) {
+                currentQueue = savedSession.currentQueue;
+                currentWordIndex = savedSession.currentWordIndex;
+                batchReviewedCount = savedSession.batchReviewedCount || 0;
+                localStorage.setItem('ssc_blackbook_last_cat', currentCategory);
+                updateUIPills();
+                showNextWord();
+            } else {
+                startNextBatch();
+            }
+
+            renderSavedGrid();
+        }
+
         function capitalize(s) {
             if (s === 'oneword') return 'One Word';
+            if (s === 'saved') return 'Saved Words';
+            if (s === 'forgot') return 'Forgot Words';
             return s.charAt(0).toUpperCase() + s.slice(1);
         }
 
@@ -879,22 +941,29 @@
         }
 
         function startNextBatch() {
-            let activeSet = db[currentCategory] || [];
-            let duePool = activeSet.filter(w => (w.streak || 0) < 5);
+            let activeSet = getActiveSourceList(currentCategory);
 
-            // 1. Prioritize words forgotten in previous batches
-            let prevMissedNames = new Set((missedQueue[currentCategory] || []).map(w => w.toLowerCase().trim()));
-            let priorityWords = duePool.filter(w => prevMissedNames.has(w.word.toLowerCase().trim()));
-            let otherWords = duePool.filter(w => !prevMissedNames.has(w.word.toLowerCase().trim()));
+            if (MAIN_CATS.includes(currentCategory)) {
+                let duePool = activeSet.filter(w => (w.streak || 0) < 5);
+                let prevMissedNames = new Set((missedQueue[currentCategory] || []).map(w => w.toLowerCase().trim()));
+                let priorityWords = duePool.filter(w => prevMissedNames.has(w.word.toLowerCase().trim()));
+                let otherWords = duePool.filter(w => !prevMissedNames.has(w.word.toLowerCase().trim()));
 
-            shuffle(priorityWords);
-            shuffle(otherWords);
+                shuffle(priorityWords);
+                shuffle(otherWords);
 
-            let combined = [...priorityWords, ...otherWords];
-            currentQueue = combined.slice(0, batchSize);
+                let combined = [...priorityWords, ...otherWords];
+                currentQueue = combined.slice(0, batchSize);
+            } else {
+                // Saved Words ya Forgot Words section ke liye batch
+                let copyList = [...activeSet];
+                currentQueue = copyList.slice(0, batchSize);
+            }
+
             currentWordIndex = currentQueue.length > 0 ? 0 : -1;
             batchReviewedCount = 0;
 
+            saveToStorage();
             updateUIPills();
             showNextWord();
         }
@@ -906,6 +975,51 @@
             }
         }
 
+        function updateBookmarkButtonUI() {
+            const btn = document.getElementById('bookmarkBtn');
+            if (!btn) return;
+            if (currentWordIndex === -1 || currentWordIndex >= currentQueue.length) {
+                btn.innerText = '☆ Save';
+                btn.classList.remove('saved');
+                return;
+            }
+            const currentWordObj = currentQueue[currentWordIndex];
+            const isSaved = importantWords.some(
+                w => w.word.toLowerCase().trim() === (currentWordObj.word || '').toLowerCase().trim()
+            );
+            btn.innerText = isSaved ? '★ Saved' : '☆ Save';
+            btn.classList.toggle('saved', isSaved);
+        }
+
+        function toggleSavedWord() {
+            if (currentWordIndex === -1 || currentWordIndex >= currentQueue.length) return;
+            const currentWordObj = currentQueue[currentWordIndex];
+            const key = (currentWordObj.word || '').toLowerCase().trim();
+
+            const idx = importantWords.findIndex(w => (w.word || '').toLowerCase().trim() === key);
+            if (idx > -1) {
+                importantWords.splice(idx, 1);
+            } else {
+                importantWords.unshift({
+                    word: currentWordObj.word,
+                    part: currentWordObj.part || '',
+                    hindi: currentWordObj.hindi || '',
+                    eng: currentWordObj.eng || '',
+                    syn: currentWordObj.syn || '',
+                    ant: currentWordObj.ant || '',
+                    ex: currentWordObj.ex || '',
+                    streak: currentWordObj.streak || 0
+                });
+            }
+
+            saveToStorage();
+            updateUIPills();
+            updateBookmarkButtonUI();
+            if (currentCategory === 'saved') {
+                renderSavedGrid();
+            }
+        }
+
         function showNextWord() {
             const card = document.getElementById('flashcard');
             const emptyState = document.getElementById('all-done-state');
@@ -914,12 +1028,26 @@
                 card.style.display = 'none';
                 emptyState.style.display = 'flex';
                 
-                let dueCount = (db[currentCategory] || []).filter(w => (w.streak || 0) < 5).length;
-                let missedCount = (missedQueue[currentCategory] || []).length;
-                document.getElementById('nextBatchBtn').style.display = dueCount > 0 ? 'inline-block' : 'none';
-                document.getElementById('missedNote').innerText = missedCount > 0 
-                    ? `${missedCount} forgot word(s) will be included in the next batch.` 
-                    : (dueCount > 0 ? 'Click Next Batch to practice another random set.' : 'All words in this section are learnt!');
+                let activeSet = getActiveSourceList(currentCategory);
+                if (MAIN_CATS.includes(currentCategory)) {
+                    let dueCount = activeSet.filter(w => (w.streak || 0) < 5).length;
+                    let missedCount = (missedQueue[currentCategory] || []).length;
+                    document.getElementById('nextBatchBtn').style.display = dueCount > 0 ? 'inline-block' : 'none';
+                    document.getElementById('missedNote').innerText = missedCount > 0 
+                        ? `${missedCount} forgot word(s) will be included in the next batch.` 
+                        : (dueCount > 0 ? 'Click Next Batch to practice another random set.' : 'All words in this section are learnt!');
+                } else {
+                    document.getElementById('nextBatchBtn').style.display = activeSet.length > 0 ? 'inline-block' : 'none';
+                    if (currentCategory === 'saved') {
+                        document.getElementById('missedNote').innerText = activeSet.length > 0
+                            ? 'Click Next Batch to revise your Saved Words again.'
+                            : 'Abhi koi word Saved Words me nahi hai. Card ke upar left kone me ☆ Save dabakar yahan add karein.';
+                    } else {
+                        document.getElementById('missedNote').innerText = activeSet.length > 0
+                            ? 'Click Next Batch to revise your Forgot Words again.'
+                            : 'Abhi koi word Forgot Words me nahi hai. Practice me Forgot dabane par word yahan save ho jayega.';
+                    }
+                }
                 return;
             }
 
@@ -938,6 +1066,7 @@
             document.getElementById('card-buttons').style.display = 'none';
             document.getElementById('show-btn').style.display = 'inline-block';
             showMeaningVisible = false;
+            updateBookmarkButtonUI();
         }
 
         function revealMeaning() {
@@ -957,35 +1086,71 @@
         }
 
         function handleResponse(remembered) {
-            if (currentWordIndex === -1) return;
+            if (currentWordIndex === -1 || currentWordIndex >= currentQueue.length) return;
 
-            let targetWord = currentQueue[currentWordIndex].word;
-            let origItem = db[currentCategory].find(w => w.word === targetWord);
-            
-            if (origItem) {
-                if (remembered) {
-                    origItem.streak = (origItem.streak || 0) + 1;
-                    // Remove from missedQueue if remembered
-                    missedQueue[currentCategory] = (missedQueue[currentCategory] || []).filter(
-                        w => w.toLowerCase().trim() !== targetWord.toLowerCase().trim()
-                    );
-                } else {
-                    origItem.streak = 0;
-                    // Add to missedQueue for next batch
-                    if (!missedQueue[currentCategory]) missedQueue[currentCategory] = [];
-                    if (!missedQueue[currentCategory].some(w => w.toLowerCase().trim() === targetWord.toLowerCase().trim())) {
-                        missedQueue[currentCategory].push(targetWord);
+            let currentObj = currentQueue[currentWordIndex];
+            let targetWord = currentObj.word;
+            let key = targetWord.toLowerCase().trim();
+
+            if (MAIN_CATS.includes(currentCategory)) {
+                let origItem = db[currentCategory].find(w => w.word === targetWord);
+                if (origItem) {
+                    if (remembered) {
+                        origItem.streak = Math.min(5, (origItem.streak || 0) + 1);
+                        missedQueue[currentCategory] = (missedQueue[currentCategory] || []).filter(
+                            w => w.toLowerCase().trim() !== key
+                        );
+                    } else {
+                        origItem.streak = 0;
+                        if (!missedQueue[currentCategory]) missedQueue[currentCategory] = [];
+                        if (!missedQueue[currentCategory].some(w => w.toLowerCase().trim() === key)) {
+                            missedQueue[currentCategory].push(targetWord);
+                        }
                     }
                 }
             }
 
+            // Agar Forgot click hua, to word ko 'Forgot Words' section me permanent save karein
+            if (!remembered) {
+                const alreadyInForgot = forgotWordsList.some(w => (w.word || '').toLowerCase().trim() === key);
+                if (!alreadyInForgot) {
+                    forgotWordsList.unshift({
+                        word: currentObj.word,
+                        part: currentObj.part || '',
+                        hindi: currentObj.hindi || '',
+                        eng: currentObj.eng || '',
+                        syn: currentObj.syn || '',
+                        ant: currentObj.ant || '',
+                        ex: currentObj.ex || '',
+                        streak: 0
+                    });
+                }
+            }
+
+            // Pehle index badhayein, phir save karein taaki refresh par exact agla word khule
+            currentWordIndex++;
             batchReviewedCount++;
             saveToStorage();
 
-            currentWordIndex++;
             updateUIPills();
             renderSavedGrid();
             showNextWord();
+        }
+
+        function removeFromSpecialList(section, wordText) {
+            const key = wordText.toLowerCase().trim();
+            if (section === 'saved') {
+                importantWords = importantWords.filter(w => (w.word || '').toLowerCase().trim() !== key);
+            } else if (section === 'forgot') {
+                forgotWordsList = forgotWordsList.filter(w => (w.word || '').toLowerCase().trim() !== key);
+            }
+            saveToStorage();
+            updateUIPills();
+            updateBookmarkButtonUI();
+            if (currentCategory === section) {
+                startNextBatch();
+                renderSavedGrid();
+            }
         }
 
         function processImportedArray(parsed, targetCat) {
@@ -1041,7 +1206,6 @@
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    // Support both direct array [...] and object { synonyms: [...] }
                     const listToImport = Array.isArray(parsed) ? parsed : (parsed[targetCat] || []);
                     input.value = '';
                     processImportedArray(listToImport, targetCat);
@@ -1052,34 +1216,16 @@
             reader.readAsText(file);
         }
 
-        function deleteWord(indexInDb) {
-            db[currentCategory].splice(indexInDb, 1);
-            saveToStorage();
-            updateUIPills();
-            renderSavedGrid();
-        }
-
-        function removeAllWords() {
-            if (confirm(`Kya tum sach mein ${capitalize(currentCategory)} ke saare words delete karna chahte ho?`)) {
-                db[currentCategory] = [];
-                missedQueue[currentCategory] = [];
-                saveToStorage();
-                switchCategory(currentCategory);
-            }
-        }
-
-        // Download clean master file (without personal streak) for GitHub
         function downloadMasterJson() {
             let cleanDb = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
-            ['synonyms', 'idioms', 'oneword', 'antonyms'].forEach(cat => {
+            MAIN_CATS.forEach(cat => {
                 cleanDb[cat] = (db[cat] || []).map(({ streak, ...rest }) => rest);
             });
             triggerDownload(cleanDb, "words.json");
         }
 
-        // Download full personal backup (with streak & missed words)
         function downloadFullBackup() {
-            let fullBackup = { db, missedQueue, batchSize };
+            let fullBackup = { db, missedQueue, importantWords, forgotWordsList, batchSize };
             triggerDownload(fullBackup, "my_personal_progress_backup.json");
         }
 
@@ -1106,6 +1252,8 @@
                     if (imported.db) {
                         db = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, imported.db);
                         missedQueue = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, imported.missedQueue || {});
+                        if (Array.isArray(imported.importantWords)) importantWords = imported.importantWords;
+                        if (Array.isArray(imported.forgotWordsList)) forgotWordsList = imported.forgotWordsList;
                     } else {
                         db = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, imported);
                     }
@@ -1121,15 +1269,18 @@
         }
 
         function updateUIPills() {
-            document.querySelectorAll('.tab-btn')[0].innerText = `Synonyms (${db.synonyms.length})`;
-            document.querySelectorAll('.tab-btn')[1].innerText = `Idioms (${db.idioms.length})`;
-            document.querySelectorAll('.tab-btn')[2].innerText = `One Word (${db.oneword.length})`;
-            document.querySelectorAll('.tab-btn')[3].innerText = `Antonyms (${db.antonyms.length})`;
+            const tabs = document.querySelectorAll('.tab-btn');
+            tabs[0].innerText = `Synonyms (${db.synonyms.length})`;
+            tabs[1].innerText = `Idioms (${db.idioms.length})`;
+            tabs[2].innerText = `One Word (${db.oneword.length})`;
+            tabs[3].innerText = `Antonyms (${db.antonyms.length})`;
+            tabs[4].innerText = `Saved Words (${importantWords.length})`;
+            tabs[5].innerText = `Forgot Words (${forgotWordsList.length})`;
 
-            let activeSet = db[currentCategory] || [];
+            let activeSet = getActiveSourceList(currentCategory);
             let total = activeSet.length;
             let learnt = activeSet.filter(w => (w.streak || 0) >= 5).length;
-            let dueNow = total - learnt;
+            let dueNow = MAIN_CATS.includes(currentCategory) ? (total - learnt) : total;
 
             document.getElementById('pill-due').innerText = dueNow;
             document.getElementById('pill-saved').innerText = total;
@@ -1154,7 +1305,7 @@
             let query = document.getElementById('searchInput').value.toLowerCase().trim();
             container.innerHTML = '';
 
-            let activeSet = db[currentCategory] || [];
+            let activeSet = getActiveSourceList(currentCategory);
             let filtered = activeSet.map((item, idx) => ({ item, idx })).filter(obj => {
                 if (!query) return true;
                 return (obj.item.word || '').toLowerCase().includes(query) ||
@@ -1163,13 +1314,19 @@
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div style="grid-column: 1/-1; color: var(--text-muted); text-align: center; padding: 20px;">Koi word nahi mila. Upar ☰ menu se .json file upload karo.</div>`;
+                let emptyMsg = 'Koi word nahi mila. Upar ☰ menu se .json file upload karo.';
+                if (currentCategory === 'saved' && !query) {
+                    emptyMsg = 'Abhi koi word Saved Words me nahi hai. Card ke upar left kone me <strong>☆ Save</strong> dabakar yahan add karein.';
+                } else if (currentCategory === 'forgot' && !query) {
+                    emptyMsg = 'Abhi koi word Forgot Words me nahi hai. Practice me <strong>Forgot</strong> dabane par word yahan save ho jayega.';
+                }
+                container.innerHTML = `<div style="grid-column: 1/-1; color: var(--text-muted); text-align: center; padding: 20px;">${emptyMsg}</div>`;
                 loadMoreBtn.style.display = 'none';
                 return;
             }
 
             let toShow = filtered.slice(0, visibleGridLimit);
-            toShow.forEach(({ item, idx }) => {
+            toShow.forEach(({ item }) => {
                 let card = document.createElement('div');
                 card.className = 'word-card';
 
@@ -1181,10 +1338,15 @@
                 let s = item.streak || 0;
                 details += `<strong>Streak:</strong> ${"●".repeat(s)}${"○".repeat(5 - s)} (${s}/5)`;
 
+                const safeWord = (item.word || '').replace(/'/g, "\\'");
+                const removeBtnHtml = (currentCategory === 'saved' || currentCategory === 'forgot')
+                    ? `<button class="mini-remove-btn" onclick="removeFromSpecialList('${currentCategory}', '${safeWord}')">Remove</button>`
+                    : '';
+
                 card.innerHTML = `
-                    
                     <div class="grid-word">${item.word}</div>
                     <div class="grid-detail">${details}</div>
+                    ${removeBtnHtml}
                 `;
                 container.appendChild(card);
             });
@@ -1205,226 +1367,9 @@
         });
 
         window.onload = async function() {
-            switchCategory('synonyms');
+            switchCategory(currentCategory);
             await syncMasterWords();
         };
-        let importantWords = [];
-try {
-    importantWords = JSON.parse(localStorage.getItem('ssc_blackbook_important_words')) || [];
-} catch (e) {
-    importantWords = [];
-}
-
-function getActiveCardWordObj() {
-    if (typeof currentQueue !== 'undefined' && Array.isArray(currentQueue) && currentQueue[currentWordIndex]) {
-        return currentQueue[currentWordIndex];
-    }
-    return null;
-}
-
-function updateBookmarkButtonUI() {
-    const btn = document.getElementById('bookmarkBtn');
-    const currentObj = getActiveCardWordObj();
-    if (!btn) return;
-
-    if (!currentObj || !currentObj.word) {
-        btn.innerText = '☆ Save';
-        return;
-    }
-
-    const exists = importantWords.some(
-        item => item.word.toLowerCase() === currentObj.word.toLowerCase() && item.category === (currentCategory || 'synonyms')
-    );
-
-    btn.innerText = exists ? '★ Saved' : '☆ Save';
-}
-
-function toggleSavedWord() {
-    const currentObj = getActiveCardWordObj();
-    if (!currentObj || !currentObj.word) return;
-
-    const cat = currentCategory || 'synonyms';
-    const idx = importantWords.findIndex(
-        item => item.word.toLowerCase() === currentObj.word.toLowerCase() && item.category === cat
-    );
-
-    if (idx > -1) {
-        importantWords.splice(idx, 1);
-    } else {
-        importantWords.unshift({
-            ...currentObj,
-            category: cat,
-            savedAt: Date.now()
-        });
-    }
-
-    localStorage.setItem('ssc_blackbook_important_words', JSON.stringify(importantWords));
-    updateBookmarkButtonUI();
-
-    if (currentCategory === 'saved') {
-        renderSavedImportantSection();
-    }
-}
-
-function renderSavedImportantSection() {
-    const grid = document.getElementById('savedWordsGrid') || document.getElementById('wordGrid');
-    if (!grid) return;
-
-    if (!importantWords.length) {
-        grid.innerHTML = '<p style="text-align:center; padding:20px; opacity:0.75;">अभी कोई शब्द Saved Words में नहीं जोड़ा गया है। कार्ड के कोने में <strong>Save</strong> दबाकर यहाँ जोड़ें।</p>';
-        return;
-    }
-
-    grid.innerHTML = importantWords.map((item, i) => `
-        <div style="border: 1px solid rgba(128,128,128,0.25); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>${item.word}</strong>
-                <span style="font-size:0.8rem; opacity:0.7;">${item.category || ''}</span>
-            </div>
-            <div style="margin-top:6px;">${item.meaning || item.hindi || ''}</div>
-            <button onclick="removeImportantByIndex(${i})" style="margin-top:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">Remove from Saved</button>
-        </div>
-    `).join('');
-}
-
-function removeImportantByIndex(index) {
-    importantWords.splice(index, 1);
-    localStorage.setItem('ssc_blackbook_important_words', JSON.stringify(importantWords));
-    updateBookmarkButtonUI();
-    renderSavedImportantSection();
-}
-
-const _origSwitchCategory = typeof switchCategory === 'function' ? switchCategory : null;
-if (_origSwitchCategory) {
-    switchCategory = function(cat) {
-        if (cat === 'saved') {
-            currentCategory = 'saved';
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.innerText.trim().toLowerCase() === 'saved words');
-            });
-            const label = document.getElementById('current-cat-label');
-            if (label) label.innerText = 'Saved Words';
-            renderSavedImportantSection();
-            updateBookmarkButtonUI();
-            return;
-        }
-        _origSwitchCategory(cat);
-        updateBookmarkButtonUI();
-    };
-}
-
-const _origShowNextWord = typeof showNextWord === 'function' ? showNextWord : null;
-if (_origShowNextWord) {
-    showNextWord = function() {
-        _origShowNextWord();
-        updateBookmarkButtonUI();
-    };
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-    updateBookmarkButtonUI();
-});
-        let forgotWordsList = [];
-try {
-    forgotWordsList = JSON.parse(localStorage.getItem('ssc_blackbook_forgot_words')) || [];
-} catch (e) {
-    forgotWordsList = [];
-}
-
-function saveForgotWordsToStorage() {
-    localStorage.setItem('ssc_blackbook_forgot_words', JSON.stringify(forgotWordsList));
-}
-
-function addWordToForgotList(wordObj, cat) {
-    if (!wordObj || !wordObj.word) return;
-    const activeCat = cat || currentCategory || 'synonyms';
-    const exists = forgotWordsList.some(
-        item => item.word.toLowerCase() === wordObj.word.toLowerCase() && item.category === activeCat
-    );
-    if (!exists) {
-        forgotWordsList.unshift({
-            ...wordObj,
-            category: activeCat,
-            forgotCount: 1,
-            forgotAt: Date.now()
-        });
-    } else {
-        forgotWordsList = forgotWordsList.map(item => {
-            if (item.word.toLowerCase() === wordObj.word.toLowerCase() && item.category === activeCat) {
-                return {
-                    ...item,
-                    forgotCount: (item.forgotCount || 1) + 1,
-                    forgotAt: Date.now()
-                };
-            }
-            return item;
-        });
-    }
-    saveForgotWordsToStorage();
-    if (currentCategory === 'forgot') {
-        renderForgotWordsSection();
-    }
-}
-
-function removeForgotWordByIndex(index) {
-    forgotWordsList.splice(index, 1);
-    saveForgotWordsToStorage();
-    renderForgotWordsSection();
-}
-
-function renderForgotWordsSection() {
-    const grid = document.getElementById('savedWordsGrid') || document.getElementById('wordGrid');
-    if (!grid) return;
-
-    if (!forgotWordsList.length) {
-        grid.innerHTML = '<p style="text-align:center; padding:20px; opacity:0.75;">अभी कोई शब्द Forgot Words में नहीं गया है। प्रैक्टिस के दौरान <strong>Forgot</strong> दबाने पर शब्द यहाँ ऑटोमैटिक सेव हो जाएगा।</p>';
-        return;
-    }
-
-    grid.innerHTML = forgotWordsList.map((item, i) => `
-        <div style="border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>${item.word}</strong>
-                <span style="font-size:0.8rem; opacity:0.75;">${item.category || ''} • Forgot: ${item.forgotCount || 1}x</span>
-            </div>
-            <div style="margin-top:6px;">${item.meaning || item.hindi || ''}</div>
-            <button onclick="removeForgotWordByIndex(${i})" style="margin-top:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">Remove from Forgot</button>
-        </div>
-    `).join('');
-}
-
-// Jab bhi koi word 'Forgot' mark ho, usko forgotWordsList me save karein
-const _origMarkWordForForgot = typeof markWord === 'function' ? markWord : null;
-if (_origMarkWordForForgot) {
-    markWord = function(remembered) {
-        if (!remembered && typeof currentQueue !== 'undefined' && Array.isArray(currentQueue) && currentQueue[currentWordIndex]) {
-            addWordToForgotList(currentQueue[currentWordIndex], currentCategory);
-        }
-        return _origMarkWordForForgot(remembered);
-    };
-}
-
-// 'Forgot Words' tab kholne par list dikhayein
-const _origSwitchCatForForgot = typeof switchCategory === 'function' ? switchCategory : null;
-if (_origSwitchCatForForgot) {
-    switchCategory = function(cat) {
-        if (cat === 'forgot') {
-            currentCategory = 'forgot';
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.innerText.trim().toLowerCase() === 'forgot words');
-            });
-            const label = document.getElementById('current-cat-label');
-            if (label) label.innerText = 'Forgot Words';
-            renderForgotWordsSection();
-            return;
-        }
-        return _origSwitchCatForForgot(cat);
-    };
-}
     </script>
-    <footer style="text-align: center; padding: 20px 10px; margin-top: 30px; font-size: 0.85rem; opacity: 0.75; border-top: 1px solid rgba(128,128,128,0.2);">
-    © 2026 <strong>Vocab Corner</strong> • All Rights Reserved<br>
-    Powered by <strong>Ankit</strong>
-</footer>
 </body>
 </html>
