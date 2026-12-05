@@ -737,7 +737,7 @@
             <div class="saved-title">All saved words</div>
             <div class="saved-controls">
                 <input type="text" id="searchInput" class="search-box" placeholder="Search word..." oninput="resetAndRenderGrid()">
-                <button class="remove-all-btn" onclick="removeAllWords()"><i class="fa-solid fa-trash"></i> Remove all</button>
+                
             </div>
         </div>
         <div class="words-grid" id="all-words-grid"></div>
@@ -1160,7 +1160,7 @@
                 details += `<strong>Streak:</strong> ${"●".repeat(s)}${"○".repeat(5 - s)} (${s}/5)`;
 
                 card.innerHTML = `
-                    <button class="delete-btn" onclick="deleteWord(${idx})">×</button>
+                    
                     <div class="grid-word">${item.word}</div>
                     <div class="grid-detail">${details}</div>
                 `;
