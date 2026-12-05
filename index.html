@@ -640,6 +640,7 @@
         <button class="tab-btn" onclick="switchCategory('oneword')">One Word (0)</button>
         <button class="tab-btn" onclick="switchCategory('antonyms')">Antonyms (0)</button>
         <button class="tab-btn" onclick="switchCategory('saved')">Saved Words</button>
+        <button class="tab-btn" onclick="switchCategory('forgot')">Forgot Words</button>
     </div>
 
     <div class="header-section">
@@ -1207,6 +1208,219 @@
             switchCategory('synonyms');
             await syncMasterWords();
         };
+        let importantWords = [];
+try {
+    importantWords = JSON.parse(localStorage.getItem('ssc_blackbook_important_words')) || [];
+} catch (e) {
+    importantWords = [];
+}
+
+function getActiveCardWordObj() {
+    if (typeof currentQueue !== 'undefined' && Array.isArray(currentQueue) && currentQueue[currentWordIndex]) {
+        return currentQueue[currentWordIndex];
+    }
+    return null;
+}
+
+function updateBookmarkButtonUI() {
+    const btn = document.getElementById('bookmarkBtn');
+    const currentObj = getActiveCardWordObj();
+    if (!btn) return;
+
+    if (!currentObj || !currentObj.word) {
+        btn.innerText = '☆ Save';
+        return;
+    }
+
+    const exists = importantWords.some(
+        item => item.word.toLowerCase() === currentObj.word.toLowerCase() && item.category === (currentCategory || 'synonyms')
+    );
+
+    btn.innerText = exists ? '★ Saved' : '☆ Save';
+}
+
+function toggleSavedWord() {
+    const currentObj = getActiveCardWordObj();
+    if (!currentObj || !currentObj.word) return;
+
+    const cat = currentCategory || 'synonyms';
+    const idx = importantWords.findIndex(
+        item => item.word.toLowerCase() === currentObj.word.toLowerCase() && item.category === cat
+    );
+
+    if (idx > -1) {
+        importantWords.splice(idx, 1);
+    } else {
+        importantWords.unshift({
+            ...currentObj,
+            category: cat,
+            savedAt: Date.now()
+        });
+    }
+
+    localStorage.setItem('ssc_blackbook_important_words', JSON.stringify(importantWords));
+    updateBookmarkButtonUI();
+
+    if (currentCategory === 'saved') {
+        renderSavedImportantSection();
+    }
+}
+
+function renderSavedImportantSection() {
+    const grid = document.getElementById('savedWordsGrid') || document.getElementById('wordGrid');
+    if (!grid) return;
+
+    if (!importantWords.length) {
+        grid.innerHTML = '<p style="text-align:center; padding:20px; opacity:0.75;">अभी कोई शब्द Saved Words में नहीं जोड़ा गया है। कार्ड के कोने में <strong>Save</strong> दबाकर यहाँ जोड़ें।</p>';
+        return;
+    }
+
+    grid.innerHTML = importantWords.map((item, i) => `
+        <div style="border: 1px solid rgba(128,128,128,0.25); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${item.word}</strong>
+                <span style="font-size:0.8rem; opacity:0.7;">${item.category || ''}</span>
+            </div>
+            <div style="margin-top:6px;">${item.meaning || item.hindi || ''}</div>
+            <button onclick="removeImportantByIndex(${i})" style="margin-top:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">Remove from Saved</button>
+        </div>
+    `).join('');
+}
+
+function removeImportantByIndex(index) {
+    importantWords.splice(index, 1);
+    localStorage.setItem('ssc_blackbook_important_words', JSON.stringify(importantWords));
+    updateBookmarkButtonUI();
+    renderSavedImportantSection();
+}
+
+const _origSwitchCategory = typeof switchCategory === 'function' ? switchCategory : null;
+if (_origSwitchCategory) {
+    switchCategory = function(cat) {
+        if (cat === 'saved') {
+            currentCategory = 'saved';
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.trim().toLowerCase() === 'saved words');
+            });
+            const label = document.getElementById('current-cat-label');
+            if (label) label.innerText = 'Saved Words';
+            renderSavedImportantSection();
+            updateBookmarkButtonUI();
+            return;
+        }
+        _origSwitchCategory(cat);
+        updateBookmarkButtonUI();
+    };
+}
+
+const _origShowNextWord = typeof showNextWord === 'function' ? showNextWord : null;
+if (_origShowNextWord) {
+    showNextWord = function() {
+        _origShowNextWord();
+        updateBookmarkButtonUI();
+    };
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    updateBookmarkButtonUI();
+});
+        let forgotWordsList = [];
+try {
+    forgotWordsList = JSON.parse(localStorage.getItem('ssc_blackbook_forgot_words')) || [];
+} catch (e) {
+    forgotWordsList = [];
+}
+
+function saveForgotWordsToStorage() {
+    localStorage.setItem('ssc_blackbook_forgot_words', JSON.stringify(forgotWordsList));
+}
+
+function addWordToForgotList(wordObj, cat) {
+    if (!wordObj || !wordObj.word) return;
+    const activeCat = cat || currentCategory || 'synonyms';
+    const exists = forgotWordsList.some(
+        item => item.word.toLowerCase() === wordObj.word.toLowerCase() && item.category === activeCat
+    );
+    if (!exists) {
+        forgotWordsList.unshift({
+            ...wordObj,
+            category: activeCat,
+            forgotCount: 1,
+            forgotAt: Date.now()
+        });
+    } else {
+        forgotWordsList = forgotWordsList.map(item => {
+            if (item.word.toLowerCase() === wordObj.word.toLowerCase() && item.category === activeCat) {
+                return {
+                    ...item,
+                    forgotCount: (item.forgotCount || 1) + 1,
+                    forgotAt: Date.now()
+                };
+            }
+            return item;
+        });
+    }
+    saveForgotWordsToStorage();
+    if (currentCategory === 'forgot') {
+        renderForgotWordsSection();
+    }
+}
+
+function removeForgotWordByIndex(index) {
+    forgotWordsList.splice(index, 1);
+    saveForgotWordsToStorage();
+    renderForgotWordsSection();
+}
+
+function renderForgotWordsSection() {
+    const grid = document.getElementById('savedWordsGrid') || document.getElementById('wordGrid');
+    if (!grid) return;
+
+    if (!forgotWordsList.length) {
+        grid.innerHTML = '<p style="text-align:center; padding:20px; opacity:0.75;">अभी कोई शब्द Forgot Words में नहीं गया है। प्रैक्टिस के दौरान <strong>Forgot</strong> दबाने पर शब्द यहाँ ऑटोमैटिक सेव हो जाएगा।</p>';
+        return;
+    }
+
+    grid.innerHTML = forgotWordsList.map((item, i) => `
+        <div style="border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 10px; padding: 12px; margin-bottom: 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${item.word}</strong>
+                <span style="font-size:0.8rem; opacity:0.75;">${item.category || ''} • Forgot: ${item.forgotCount || 1}x</span>
+            </div>
+            <div style="margin-top:6px;">${item.meaning || item.hindi || ''}</div>
+            <button onclick="removeForgotWordByIndex(${i})" style="margin-top:8px; padding:4px 10px; font-size:0.8rem; cursor:pointer;">Remove from Forgot</button>
+        </div>
+    `).join('');
+}
+
+// Jab bhi koi word 'Forgot' mark ho, usko forgotWordsList me save karein
+const _origMarkWordForForgot = typeof markWord === 'function' ? markWord : null;
+if (_origMarkWordForForgot) {
+    markWord = function(remembered) {
+        if (!remembered && typeof currentQueue !== 'undefined' && Array.isArray(currentQueue) && currentQueue[currentWordIndex]) {
+            addWordToForgotList(currentQueue[currentWordIndex], currentCategory);
+        }
+        return _origMarkWordForForgot(remembered);
+    };
+}
+
+// 'Forgot Words' tab kholne par list dikhayein
+const _origSwitchCatForForgot = typeof switchCategory === 'function' ? switchCategory : null;
+if (_origSwitchCatForForgot) {
+    switchCategory = function(cat) {
+        if (cat === 'forgot') {
+            currentCategory = 'forgot';
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.trim().toLowerCase() === 'forgot words');
+            });
+            const label = document.getElementById('current-cat-label');
+            if (label) label.innerText = 'Forgot Words';
+            renderForgotWordsSection();
+            return;
+        }
+        return _origSwitchCatForForgot(cat);
+    };
+}
     </script>
     <footer style="text-align: center; padding: 20px 10px; margin-top: 30px; font-size: 0.85rem; opacity: 0.75; border-top: 1px solid rgba(128,128,128,0.2);">
     © 2026 <strong>Vocab Corner</strong> • All Rights Reserved<br>
