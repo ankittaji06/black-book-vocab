@@ -631,12 +631,15 @@
     </style>
 </head>
 <body>
-<div class="brand-credit">Created by Ankit Meena</div>
+<div style="text-align: center; font-size: 1.6rem; font-weight: 800; letter-spacing: 0.5px; margin: 12px 0;">
+    Vocab Corner
+</div>
     <div class="tabs">
         <button class="tab-btn active" onclick="switchCategory('synonyms')">Synonyms (0)</button>
         <button class="tab-btn" onclick="switchCategory('idioms')">Idioms (0)</button>
         <button class="tab-btn" onclick="switchCategory('oneword')">One Word (0)</button>
         <button class="tab-btn" onclick="switchCategory('antonyms')">Antonyms (0)</button>
+        <button class="tab-btn" onclick="switchCategory('saved')">Saved Words</button>
     </div>
 
     <div class="header-section">
@@ -1205,5 +1208,9 @@
             await syncMasterWords();
         };
     </script>
+    <footer style="text-align: center; padding: 20px 10px; margin-top: 30px; font-size: 0.85rem; opacity: 0.75; border-top: 1px solid rgba(128,128,128,0.2);">
+    © 2026 <strong>Vocab Corner</strong> • All Rights Reserved<br>
+    Powered by <strong>Ankit</strong>
+</footer>
 </body>
 </html>
