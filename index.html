@@ -737,7 +737,7 @@
             <div class="saved-title">All saved words</div>
             <div class="saved-controls">
                 <input type="text" id="searchInput" class="search-box" placeholder="Search word..." oninput="resetAndRenderGrid()">
-                
+                <button class="remove-all-btn" onclick="removeAllWords()"><i class="fa-solid fa-trash"></i> Remove all</button>
             </div>
         </div>
         <div class="words-grid" id="all-words-grid"></div>
@@ -771,11 +771,15 @@
         }
 
         function saveToStorage() {
-            localStorage.setItem('ssc_blackbook_db', JSON.stringify(db));
-            localStorage.setItem('ssc_blackbook_missed', JSON.stringify(missedQueue));
-            localStorage.setItem('ssc_blackbook_batchSize', batchSize.toString());
-        }
-
+         localStorage.setItem('ssc_blackbook_db', JSON.stringify(db));
+         localStorage.setItem('ssc_blackbook_missed', JSON.stringify(missedQueue));
+         localStorage.setItem('ssc_blackbook_batchSize', batchSize.toString());
+         localStorage.setItem('ssc_blackbook_session_' + currentCategory, JSON.stringify({
+             currentQueue,
+             currentWordIndex,
+             batchReviewedCount
+         }));
+     }
         // Auto-sync words from GitHub words.json without touching user's personal progress
         async function syncMasterWords() {
             try {
@@ -829,23 +833,37 @@
             document.getElementById('pill-target').innerText = batchSize;
         }
 
-        function switchCategory(cat) {
-            currentCategory = cat;
-            showMeaningVisible = false;
-            visibleGridLimit = 40;
-            document.getElementById('searchInput').value = '';
-            document.getElementById('uploadCatSelect').value = cat;
+       function switchCategory(cat) {
+         currentCategory = cat;
+         showMeaningVisible = false;
+         visibleGridLimit = 40;
+         document.getElementById('searchInput').value = '';
+         document.getElementById('uploadCatSelect').value = cat;
 
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            let activeIndex = ['synonyms', 'idioms', 'oneword', 'antonyms'].indexOf(cat);
-            document.querySelectorAll('.tab-btn')[activeIndex].classList.add('active');
-            document.getElementById('current-cat-label').innerText = capitalize(cat);
+         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+         let activeIndex = ['synonyms', 'idioms', 'oneword', 'antonyms'].indexOf(cat);
+         document.querySelectorAll('.tab-btn')[activeIndex].classList.add('active');
+         document.getElementById('current-cat-label').innerText = capitalize(cat);
 
-            updateBatchPillsUI();
-            startNextBatch();
-            renderSavedGrid();
-        }
+         updateBatchPillsUI();
 
+         let savedSession = null;
+         try {
+             savedSession = JSON.parse(localStorage.getItem('ssc_blackbook_session_' + cat));
+         } catch (e) {}
+
+         if (savedSession && Array.isArray(savedSession.currentQueue) && savedSession.currentQueue.length > 0 && savedSession.currentWordIndex < savedSession.currentQueue.length) {
+             currentQueue = savedSession.currentQueue;
+             currentWordIndex = savedSession.currentWordIndex;
+             batchReviewedCount = savedSession.batchReviewedCount || 0;
+             updateUIPills();
+             showNextWord();
+         } else {
+             startNextBatch();
+         }
+
+         renderSavedGrid();
+     }
         function capitalize(s) {
             if (s === 'oneword') return 'One Word';
             return s.charAt(0).toUpperCase() + s.slice(1);
@@ -1160,7 +1178,7 @@
                 details += `<strong>Streak:</strong> ${"●".repeat(s)}${"○".repeat(5 - s)} (${s}/5)`;
 
                 card.innerHTML = `
-                    
+                    <button class="delete-btn" onclick="deleteWord(${idx})">×</button>
                     <div class="grid-word">${item.word}</div>
                     <div class="grid-detail">${details}</div>
                 `;
