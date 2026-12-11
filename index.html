@@ -3,53 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vocab Corner</title>
+    <title>Vocab Corner — Cloud Synced</title>
     <style>
         :root {
-            --bg-color: #0b131f; --card-bg: #15202e; --text-color: #f1f5f9;
-            --text-muted: #94a3b8; --accent-blue: #38bdf8; --accent-green: #22c55e;
-            --accent-red: #ef4444; --border-color: #2a3e52;
+            --bg-color: #0b131f;
+            --card-bg: #15202e;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --border-color: #2a3e52;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg-color); color: var(--text-color); padding: 14px; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding: 14px; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+        /* Auth Screen Overlay */
+        .auth-screen {
+            position: fixed; inset: 0; background: var(--bg-color); z-index: 2000;
+            display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+        }
+        .auth-card {
+            background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 18px;
+            width: 100%; max-width: 420px; padding: 28px 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+        }
+        .auth-logo { text-align: center; margin-bottom: 18px; }
+        .auth-logo h1 { font-size: 1.75rem; font-weight: 800; color: var(--text-color); }
+        .auth-logo p { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg-color); padding: 5px; border-radius: 10px; margin-bottom: 18px; border: 1px solid var(--border-color); }
+        .auth-tab { background: transparent; border: none; color: var(--text-muted); padding: 9px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+        .auth-tab.active { background: var(--accent-blue); color: #000; }
+        .input-group { margin-bottom: 12px; position: relative; }
+        .input-group label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+        .auth-input {
+            width: 100%; padding: 11px 12px; background: var(--bg-color); color: var(--text-color);
+            border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 0.94rem; outline: none;
+        }
+        .auth-input:focus { border-color: var(--accent-blue); }
+        .pass-wrap { position: relative; }
+        .pass-toggle {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem;
+        }
+        .auth-submit-btn {
+            width: 100%; padding: 12px; background: var(--accent-blue); color: #000;
+            border: none; border-radius: 8px; font-size: 0.98rem; font-weight: 800; cursor: pointer; margin-top: 6px;
+        }
+        .auth-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .auth-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--text-muted); font-size: 0.82rem; }
+        .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-color); }
+        .google-btn {
+            width: 100%; padding: 11px; background: #fff; color: #111827; border: none; border-radius: 8px;
+            font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .auth-links { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.84rem; }
+        .link-btn { background: none; border: none; color: var(--accent-blue); cursor: pointer; font-weight: 600; font-size: 0.84rem; }
+        .auth-msg { margin-top: 12px; font-size: 0.85rem; padding: 9px 11px; border-radius: 8px; display: none; text-align: center; }
+        .auth-msg.error { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid var(--accent-red); color: #fca5a5; }
+        .auth-msg.success { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid var(--accent-green); color: #86efac; }
+
+        /* Loading Screen */
+        .app-loader {
+            position: fixed; inset: 0; background: var(--bg-color); z-index: 2500;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+        }
+        .spinner { width: 38px; height: 38px; border: 4px solid var(--border-color); border-top-color: var(--accent-blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Main App Styles */
+        .app-container { display: none; flex-direction: column; flex-grow: 1; }
         .top-brand { text-align: center; margin-bottom: 14px; }
         .brand-title { font-size: 1.6rem; font-weight: 800; }
-        .live-dt { display: inline-block; margin-top: 6px; padding: 4px 14px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 9999px; font-size: 0.82rem; color: var(--accent-blue); font-weight: 600; }
+        .top-meta-row { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .live-dt { display: inline-block; padding: 4px 14px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 9999px; font-size: 0.82rem; color: var(--accent-blue); font-weight: 600; }
+        .user-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 9999px; font-size: 0.8rem; color: var(--text-color); font-weight: 600; }
+        .sync-dot { color: var(--accent-green); font-weight: 700; }
         .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; padding-right: 48px; }
-        .tab-btn { background: var(--card-bg); color: var(--text-muted); border: 2px solid var(--border-color); padding: 8px 16px; border-radius: 9999px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
-        .tab-btn.active { background: var(--accent-blue); color: #000; border-color: var(--accent-blue); }
+        .tab-btn { background-color: var(--card-bg); color: var(--text-muted); border: 2px solid var(--border-color); padding: 8px 16px; border-radius: 9999px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+        .tab-btn.active { background-color: var(--accent-blue); color: #000; border-color: var(--accent-blue); }
         .header-section { margin-bottom: 14px; }
         .section-title { font-size: 1rem; color: var(--text-muted); margin-bottom: 10px; }
         .status-pills, .batch-pills-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-        .pill { background: var(--card-bg); border: 1.5px solid var(--border-color); padding: 6px 12px; border-radius: 9999px; font-size: 0.83rem; color: var(--text-muted); }
+        .pill { background-color: var(--card-bg); border: 1.5px solid var(--border-color); padding: 6px 12px; border-radius: 9999px; font-size: 0.83rem; color: var(--text-muted); }
         .pill span { color: var(--text-color); font-weight: 700; }
         .pill.streak-pill { border-color: #f59e0b; color: #fbbf24; }
-        .batch-pill { background: var(--card-bg); border: 1.5px solid var(--border-color); color: var(--text-muted); padding: 5px 14px; border-radius: 9999px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
-        .batch-pill.active { background: var(--accent-blue); color: #000; border-color: var(--accent-blue); }
+        .batch-pill { background-color: var(--card-bg); border: 1.5px solid var(--border-color); color: var(--text-muted); padding: 5px 14px; border-radius: 9999px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+        .batch-pill.active { background-color: var(--accent-blue); color: #000; border-color: var(--accent-blue); }
         .menu-btn { position: fixed; top: 14px; right: 14px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; z-index: 999; }
-        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 1000; opacity: 0; visibility: hidden; transition: 0.25s; }
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 1000; opacity: 0; visibility: hidden; transition: 0.25s; }
         .sidebar-overlay.open { opacity: 1; visibility: visible; }
-        .sidebar { position: fixed; top: 0; right: -410px; width: 410px; max-width: 92vw; height: 100%; background: var(--card-bg); border-left: 2px solid var(--border-color); z-index: 1001; padding: 24px; transition: right 0.25s; overflow-y: auto; }
+        .sidebar { position: fixed; top: 0; right: -410px; width: 410px; max-width: 92vw; height: 100%; background-color: var(--card-bg); border-left: 2px solid var(--border-color); z-index: 1001; padding: 24px; transition: right 0.25s; overflow-y: auto; }
         .sidebar.open { right: 0; }
         .sidebar h2 { font-size: 1.2rem; margin-bottom: 16px; color: var(--accent-blue); }
         .close-sidebar { position: absolute; top: 18px; right: 18px; background: none; border: none; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; }
+        .account-box { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+        .account-name { font-weight: 700; font-size: 1rem; color: var(--text-color); }
+        .account-email { font-size: 0.82rem; color: var(--text-muted); margin: 3px 0 10px; word-break: break-all; }
         .upload-section { margin-bottom: 16px; background: var(--bg-color); padding: 14px; border-radius: 10px; border: 1px solid var(--border-color); }
-        .cat-select, .upload-textarea, .search-box { width: 100%; padding: 9px 10px; background: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 10px; font-size: 0.9rem; }
+        .cat-select, .upload-textarea, .search-box { width: 100%; padding: 9px 10px; background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 10px; font-size: 0.9rem; }
         .file-upload-box { display: block; width: 100%; padding: 10px; border: 1.5px dashed var(--accent-blue); border-radius: 8px; text-align: center; color: var(--accent-blue); cursor: pointer; font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; }
-        .sidebar-btn { background: var(--accent-blue); color: #000; border: none; padding: 10px 14px; font-weight: 700; border-radius: 6px; cursor: pointer; width: 100%; font-size: 0.9rem; margin-bottom: 10px; }
+        .sidebar-btn { background-color: var(--accent-blue); color: #000; border: none; padding: 10px 14px; font-weight: 700; border-radius: 6px; cursor: pointer; width: 100%; font-size: 0.9rem; margin-bottom: 10px; }
         .sidebar-btn.secondary { background: transparent; border: 1px solid var(--border-color); color: var(--text-color); }
+        .sidebar-btn.danger { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--accent-red); color: #fca5a5; }
         .revision-card-container { display: flex; justify-content: center; margin: 10px 0 18px; width: 100%; }
-        .flashcard { background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 820px; display: flex; flex-direction: column; overflow: hidden; text-align: center; min-height: 330px; }
+        .flashcard { background-color: var(--card-bg); border: 2px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 820px; display: flex; flex-direction: column; overflow: hidden; text-align: center; min-height: 330px; }
         .card-body { padding: 54px 20px 28px; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
         .card-top-left { position: absolute; top: 14px; left: 14px; display: flex; gap: 8px; }
-        .mini-top-btn { background: rgba(56,189,248,0.08); border: 1.5px solid var(--border-color); color: var(--text-color); padding: 5px 11px; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-        .mini-top-btn.saved { background: rgba(250,204,21,0.15); border-color: #facc15; color: #facc15; }
+        .mini-top-btn { background: rgba(56, 189, 248, 0.08); border: 1.5px solid var(--border-color); color: var(--text-color); padding: 5px 11px; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+        .mini-top-btn.saved { background: rgba(250, 204, 21, 0.15); border-color: #facc15; color: #facc15; }
         .mini-top-btn:disabled { opacity: 0.35; cursor: not-allowed; }
         .streak-indicator { position: absolute; top: 16px; right: 16px; font-size: 0.85rem; color: var(--text-muted); }
         .streak-dots { color: var(--accent-blue); letter-spacing: 2px; }
         .word-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
         .main-word { font-size: 2.15rem; font-weight: 800; word-break: break-word; }
-        .speak-btn { background: rgba(56,189,248,0.12); border: 1.5px solid var(--accent-blue); color: var(--accent-blue); border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .speak-btn { background: rgba(56, 189, 248, 0.12); border: 1.5px solid var(--accent-blue); color: var(--accent-blue); border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         .part-of-speech { font-size: 0.98rem; color: var(--text-muted); font-style: italic; margin: 6px 0 16px; }
         .show-meaning-btn { background: none; border: 2px solid var(--border-color); color: var(--accent-blue); padding: 10px 28px; border-radius: 9999px; font-size: 1rem; font-weight: 600; cursor: pointer; }
         .meaning-details { margin-top: 14px; width: 100%; display: none; text-align: center; border-top: 1px dashed var(--border-color); padding-top: 16px; }
@@ -57,141 +124,273 @@
         .detail-item span.label { color: var(--accent-blue); font-weight: 600; }
         .card-footer-buttons { display: none; grid-template-columns: 1fr 1fr; border-top: 1.5px solid var(--border-color); }
         .action-btn { border: none; padding: 16px; font-size: 1.05rem; font-weight: 700; cursor: pointer; color: #fff; }
-        .forgot-btn { background: var(--accent-red); }
-        .remembered-btn { background: var(--accent-green); }
-        .empty-state { background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 820px; padding: 42px 20px; display: none; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-        .next-batch-btn { background: var(--accent-blue); color: #000; border: none; padding: 12px 28px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+        .forgot-btn { background-color: var(--accent-red); }
+        .remembered-btn { background-color: var(--accent-green); }
+        .empty-state { background-color: var(--card-bg); border: 2px solid var(--border-color); border-radius: 16px; width: 100%; max-width: 820px; padding: 42px 20px; display: none; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+        .next-batch-btn { background-color: var(--accent-blue); color: #000; border: none; padding: 12px 28px; border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
         .saved-words-section { border-top: 2px solid var(--border-color); padding-top: 22px; flex-grow: 1; }
         .saved-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
         .words-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
-        .word-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+        .word-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
         .grid-word { font-size: 1.12rem; font-weight: 700; }
         .grid-detail { font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; }
         .grid-detail strong { color: var(--accent-blue); }
-        .mini-remove-btn { margin-top: 6px; align-self: flex-start; background: rgba(239,68,68,0.12); border: 1px solid var(--accent-red); color: var(--accent-red); padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+        .mini-remove-btn { margin-top: 6px; align-self: flex-start; background: rgba(239, 68, 68, 0.12); border: 1px solid var(--accent-red); color: var(--accent-red); padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
         .load-more-btn { display: none; margin: 20px auto 0; background: var(--card-bg); border: 1px solid var(--accent-blue); color: var(--accent-blue); padding: 10px 26px; border-radius: 9999px; cursor: pointer; font-weight: 600; }
     </style>
 </head>
 <body>
-    <div class="top-brand">
-        <div class="brand-title">Vocab Corner</div>
-        <div class="live-dt" id="live-datetime">Loading date & time...</div>
+
+    <!-- Initial Loader -->
+    <div class="app-loader" id="appLoader">
+        <div class="spinner"></div>
+        <div style="font-weight:700; color:var(--accent-blue);">Loading Vocab Corner...</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Powered by Ankit</div>
     </div>
 
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchCategory('synonyms')">Synonyms (0)</button>
-        <button class="tab-btn" onclick="switchCategory('idioms')">Idioms (0)</button>
-        <button class="tab-btn" onclick="switchCategory('oneword')">One Word (0)</button>
-        <button class="tab-btn" onclick="switchCategory('antonyms')">Antonyms (0)</button>
-        <button class="tab-btn" onclick="switchCategory('saved')">Saved Words (0)</button>
-        <button class="tab-btn" onclick="switchCategory('forgot')">Forgot Words (0)</button>
-    </div>
-
-    <div class="header-section">
-        <div class="section-title">↻ Words - spaced revision (<span id="current-cat-label">Synonyms</span>)</div>
-        <div class="status-pills">
-            <div class="pill"><span id="pill-due">0</span> due now</div>
-            <div class="pill"><span id="pill-saved">0</span> total</div>
-            <div class="pill"><span id="pill-learnt">0</span> learnt</div>
-            <div class="pill">Batch: <span id="pill-reviewed">0</span> / <span id="pill-target">100</span></div>
-            <div class="pill">Today: <span id="pill-today-done">0</span> done</div>
-            <div class="pill streak-pill">🔥 <span id="pill-day-streak">0</span> Day Streak</div>
-        </div>
-        <div class="batch-pills-row">
-            <span style="font-size:0.86rem; color:var(--text-muted); font-weight:600;">Batch Size:</span>
-            <button class="batch-pill" onclick="setBatchSize(50)">50</button>
-            <button class="batch-pill active" onclick="setBatchSize(100)">100</button>
-            <button class="batch-pill" onclick="setBatchSize(200)">200</button>
-            <button class="batch-pill" onclick="setBatchSize(300)">300</button>
-            <button class="batch-pill" onclick="setBatchSize(400)">400</button>
-            <button class="batch-pill" onclick="setBatchSize(500)">500</button>
-        </div>
-    </div>
-
-    <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-
-    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
-    <div class="sidebar" id="sidebar">
-        <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
-        <h2>⚙ Settings & Import</h2>
-        <div class="upload-section">
-            <select id="uploadCatSelect" class="cat-select">
-                <option value="synonyms">Synonyms</option>
-                <option value="idioms">Idioms</option>
-                <option value="oneword">One Word</option>
-                <option value="antonyms">Antonyms</option>
-            </select>
-            <label for="sectionJsonFile" class="file-upload-box">📄 Choose .json File</label>
-            <input type="file" id="sectionJsonFile" style="display:none;" accept=".json" onchange="importSectionJsonFile(this)">
-            <textarea id="bulkInput" class="upload-textarea" placeholder='Paste JSON here...'></textarea>
-            <button class="sidebar-btn" onclick="importWords()">+ Import Pasted JSON</button>
-        </div>
-        <button class="sidebar-btn secondary" onclick="downloadMasterFile()">📦 Download Master File (words.json)</button>
-        <button class="sidebar-btn secondary" onclick="downloadFullBackup()">💾 Download Progress Backup</button>
-        <button class="sidebar-btn secondary" onclick="document.getElementById('importBackupFile').click()">📂 Restore Backup File</button>
-        <input type="file" id="importBackupFile" style="display:none;" accept=".json" onchange="restoreBackup(this)">
-    </div>
-
-    <div class="revision-card-container">
-        <div class="flashcard" id="flashcard">
-            <div class="card-body">
-                <div class="card-top-left">
-                    <button id="bookmarkBtn" class="mini-top-btn" type="button" onclick="toggleSavedWord()">☆ Save</button>
-                    <button id="undoBtn" class="mini-top-btn" type="button" onclick="undoLastAction()" disabled>↩ Undo</button>
-                </div>
-                <div class="streak-indicator">Streak: <span class="streak-dots" id="card-streak">○○○○○</span> <span id="card-streak-num">(0/5)</span></div>
-                <div class="word-row">
-                    <div class="main-word" id="card-word">-</div>
-                    <button class="speak-btn" type="button" onclick="speakWord()" title="Pronounce">🔊</button>
-                </div>
-                <div class="part-of-speech" id="card-part"></div>
-                <button class="show-meaning-btn" id="show-btn" onclick="revealMeaning()">Show Meaning</button>
-                <div class="meaning-details" id="meaning-details">
-                    <div class="detail-item"><span class="label">Hindi Meaning:</span> <span id="card-hindi">-</span></div>
-                    <div class="detail-item"><span class="label">English Meaning:</span> <span id="card-eng">-</span></div>
-                    <div class="detail-item"><span class="label">Synonyms:</span> <span id="card-syn">-</span></div>
-                    <div class="detail-item"><span class="label">Antonyms:</span> <span id="card-ant">-</span></div>
-                    <div class="detail-item"><span class="label">Example:</span> <span id="card-ex">-</span></div>
-                </div>
+    <!-- Login / Sign Up Screen (No Guest Mode) -->
+    <div class="auth-screen" id="authScreen" style="display:none;">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <h1>Vocab Corner</h1>
+                <p>Cloud-Synced Spaced Revision</p>
             </div>
-            <div class="card-footer-buttons" id="card-buttons">
-                <button class="action-btn forgot-btn" onclick="handleResponse(false)">✕ Forgot</button>
-                <button class="action-btn remembered-btn" onclick="handleResponse(true)">✓ Remembered</button>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Login</button>
+                <button class="auth-tab" id="tabSignup" onclick="switchAuthMode('signup')">Create Account</button>
+            </div>
+
+            <form id="authForm" onsubmit="handleEmailAuth(event)">
+                <div class="input-group" id="nameGroup" style="display:none;">
+                    <label for="authName">Full Name</label>
+                    <input type="text" id="authName" class="auth-input" placeholder="e.g. Ankit Meena">
+                </div>
+
+                <div class="input-group">
+                    <label for="authEmail">Email ID</label>
+                    <input type="email" id="authEmail" class="auth-input" placeholder="you@example.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="authPassword">Password</label>
+                    <div class="pass-wrap">
+                        <input type="password" id="authPassword" class="auth-input" placeholder="Minimum 6 characters" required minlength="6">
+                        <button type="button" class="pass-toggle" onclick="togglePasswordVisibility('authPassword', this)">👁️</button>
+                    </div>
+                </div>
+
+                <div class="input-group" id="confirmPassGroup" style="display:none;">
+                    <label for="authConfirmPassword">Confirm Password</label>
+                    <div class="pass-wrap">
+                        <input type="password" id="authConfirmPassword" class="auth-input" placeholder="Re-enter password">
+                        <button type="button" class="pass-toggle" onclick="togglePasswordVisibility('authConfirmPassword', this)">👁️</button>
+                    </div>
+                </div>
+
+                <div class="auth-links" id="forgotRow">
+                    <span></span>
+                    <button type="button" class="link-btn" onclick="handleForgotPassword()">Forgot Password?</button>
+                </div>
+
+                <button type="submit" class="auth-submit-btn" id="authSubmitBtn">Login</button>
+            </form>
+
+            <div class="auth-divider">OR</div>
+
+            <button type="button" class="google-btn" id="googleLoginBtn" onclick="handleGoogleLogin()">
+                <svg width="18" height="18" viewBox="0 0 48 48">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                Continue with Google
+            </button>
+
+            <div class="auth-msg" id="authMsg"></div>
+
+            <div style="text-align:center; margin-top:16px; font-size:0.78rem; color:var(--text-muted);">
+                © 2026 Vocab Corner • Powered by <strong>Ankit</strong>
             </div>
         </div>
-
-        <div class="empty-state" id="all-done-state">
-            <div style="font-size:1.6rem; font-weight:800;">All done for now 🎉</div>
-            <button class="next-batch-btn" id="nextBatchBtn" onclick="startNextBatch()">Next Batch →</button>
-            <button class="mini-top-btn" id="emptyUndoBtn" onclick="undoLastAction()" style="display:none;">↩ Undo Last Word</button>
-            <div style="font-size:0.9rem; color:var(--text-muted);" id="missedNote"></div>
-        </div>
     </div>
 
-    <div class="saved-words-section">
-        <div class="saved-header">
-            <div style="font-size:1.25rem; font-weight:700;" id="bottomSectionTitle">All saved words</div>
-            <input type="text" id="searchInput" class="search-box" style="max-width:250px;" placeholder="Search word..." oninput="resetAndRenderGrid()">
+    <!-- Main App Container -->
+    <div class="app-container" id="appContainer">
+        <div class="top-brand">
+            <div class="brand-title">Vocab Corner</div>
+            <div class="top-meta-row">
+                <div class="live-dt" id="live-datetime">Loading date & time...</div>
+                <div class="user-badge">
+                    👤 <span id="topUserName">User</span> • <span class="sync-dot" id="syncStatus">Sync ✓</span>
+                </div>
+            </div>
         </div>
-        <div class="words-grid" id="all-words-grid"></div>
-        <button id="loadMoreBtn" class="load-more-btn" onclick="loadMoreWords()">Load More</button>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchCategory('synonyms')">Synonyms (0)</button>
+            <button class="tab-btn" onclick="switchCategory('idioms')">Idioms (0)</button>
+            <button class="tab-btn" onclick="switchCategory('oneword')">One Word (0)</button>
+            <button class="tab-btn" onclick="switchCategory('antonyms')">Antonyms (0)</button>
+            <button class="tab-btn" onclick="switchCategory('saved')">Saved Words (0)</button>
+            <button class="tab-btn" onclick="switchCategory('forgot')">Forgot Words (0)</button>
+        </div>
+
+        <div class="header-section">
+            <div class="section-title">↻ Words - spaced revision (<span id="current-cat-label">Synonyms</span>)</div>
+            <div class="status-pills">
+                <div class="pill"><span id="pill-due">0</span> due now</div>
+                <div class="pill"><span id="pill-saved">0</span> total</div>
+                <div class="pill"><span id="pill-learnt">0</span> learnt</div>
+                <div class="pill">Batch: <span id="pill-reviewed">0</span> / <span id="pill-target">100</span></div>
+                <div class="pill">Today: <span id="pill-today-done">0</span> done</div>
+                <div class="pill streak-pill">🔥 <span id="pill-day-streak">0</span> Day Streak</div>
+            </div>
+            <div class="batch-pills-row">
+                <span style="font-size:0.86rem; color:var(--text-muted); font-weight:600;">Batch Size:</span>
+                <button class="batch-pill" onclick="setBatchSize(50)">50</button>
+                <button class="batch-pill active" onclick="setBatchSize(100)">100</button>
+                <button class="batch-pill" onclick="setBatchSize(200)">200</button>
+                <button class="batch-pill" onclick="setBatchSize(300)">300</button>
+                <button class="batch-pill" onclick="setBatchSize(400)">400</button>
+                <button class="batch-pill" onclick="setBatchSize(500)">500</button>
+            </div>
+        </div>
+
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+        <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+        <div class="sidebar" id="sidebar">
+            <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
+            <h2>⚙ Account & Settings</h2>
+
+            <div class="account-box">
+                <div class="account-name" id="sidebarUserName">User</div>
+                <div class="account-email" id="sidebarUserEmail">-</div>
+                <button class="sidebar-btn" onclick="manualCloudSync()">☁️ Sync Now</button>
+                <button class="sidebar-btn danger" onclick="handleLogout()">🚪 Logout</button>
+            </div>
+
+            <div class="upload-section">
+                <select id="uploadCatSelect" class="cat-select">
+                    <option value="synonyms">Synonyms</option>
+                    <option value="idioms">Idioms</option>
+                    <option value="oneword">One Word</option>
+                    <option value="antonyms">Antonyms</option>
+                </select>
+                <label for="sectionJsonFile" class="file-upload-box">📄 Choose .json File</label>
+                <input type="file" id="sectionJsonFile" style="display:none;" accept=".json" onchange="importSectionJsonFile(this)">
+                <textarea id="bulkInput" class="upload-textarea" placeholder='Paste JSON here...'></textarea>
+                <button class="sidebar-btn" onclick="importWords()">+ Import Pasted JSON</button>
+            </div>
+
+            <button class="sidebar-btn secondary" onclick="downloadFullBackup()">💾 Download Progress Backup</button>
+            <button class="sidebar-btn secondary" onclick="document.getElementById('importBackupFile').click()">📂 Restore Backup File</button>
+            <input type="file" id="importBackupFile" style="display:none;" accept=".json" onchange="restoreBackup(this)">
+        </div>
+
+        <div class="revision-card-container">
+            <div class="flashcard" id="flashcard">
+                <div class="card-body">
+                    <div class="card-top-left">
+                        <button id="bookmarkBtn" class="mini-top-btn" type="button" onclick="toggleSavedWord()">☆ Save</button>
+                        <button id="undoBtn" class="mini-top-btn" type="button" onclick="undoLastAction()" disabled>↩ Undo</button>
+                    </div>
+                    <div class="streak-indicator">Streak: <span class="streak-dots" id="card-streak">○○○○○</span> <span id="card-streak-num">(0/5)</span></div>
+                    <div class="word-row">
+                        <div class="main-word" id="card-word">-</div>
+                        <button class="speak-btn" type="button" onclick="speakWord()" title="Pronounce">🔊</button>
+                    </div>
+                    <div class="part-of-speech" id="card-part"></div>
+                    <button class="show-meaning-btn" id="show-btn" onclick="revealMeaning()">Show Meaning</button>
+                    <div class="meaning-details" id="meaning-details">
+                        <div class="detail-item"><span class="label">Hindi Meaning:</span> <span id="card-hindi">-</span></div>
+                        <div class="detail-item"><span class="label">English Meaning:</span> <span id="card-eng">-</span></div>
+                        <div class="detail-item"><span class="label">Synonyms:</span> <span id="card-syn">-</span></div>
+                        <div class="detail-item"><span class="label">Antonyms:</span> <span id="card-ant">-</span></div>
+                        <div class="detail-item"><span class="label">Example:</span> <span id="card-ex">-</span></div>
+                    </div>
+                </div>
+                <div class="card-footer-buttons" id="card-buttons">
+                    <button class="action-btn forgot-btn" onclick="handleResponse(false)">✕ Forgot</button>
+                    <button class="action-btn remembered-btn" onclick="handleResponse(true)">✓ Remembered</button>
+                </div>
+            </div>
+
+            <div class="empty-state" id="all-done-state">
+                <div style="font-size:1.6rem; font-weight:800;">All done for now 🎉</div>
+                <button class="next-batch-btn" id="nextBatchBtn" onclick="startNextBatch()">Next Batch →</button>
+                <button class="mini-top-btn" id="emptyUndoBtn" onclick="undoLastAction()" style="display:none;">↩ Undo Last Word</button>
+                <div style="font-size:0.9rem; color:var(--text-muted);" id="missedNote"></div>
+            </div>
+        </div>
+
+        <div class="saved-words-section">
+            <div class="saved-header">
+                <div style="font-size:1.25rem; font-weight:700;" id="bottomSectionTitle">All saved words</div>
+                <input type="text" id="searchInput" class="search-box" style="max-width:250px;" placeholder="Search word..." oninput="resetAndRenderGrid()">
+            </div>
+            <div class="words-grid" id="all-words-grid"></div>
+            <button id="loadMoreBtn" class="load-more-btn" onclick="loadMoreWords()">Load More</button>
+        </div>
+
+        <footer style="text-align: center; padding: 18px 10px; margin-top: 28px; font-size: 0.85rem; opacity: 0.75; border-top: 1px solid rgba(128,128,128,0.2);">
+            © 2026 <strong>Vocab Corner</strong> • All Rights Reserved<br>
+            Powered by <strong>Ankit</strong>
+        </footer>
     </div>
 
-    <footer style="text-align: center; padding: 18px 10px; margin-top: 28px; font-size: 0.85rem; opacity: 0.75; border-top: 1px solid rgba(128,128,128,0.2);">
-        © 2026 <strong>Vocab Corner</strong> • All Rights Reserved<br>
-        Powered by <strong>Ankit</strong>
-    </footer>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            signInWithPopup,
+            GoogleAuthProvider,
+            sendPasswordResetEmail,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    <script>
+        // Your Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCGPdHwHYSX-JYSQAAttE37rjNioS5aoVs",
+            authDomain: "vocab-corner.firebaseapp.com",
+            projectId: "vocab-corner",
+            storageBucket: "vocab-corner.firebasestorage.app",
+            messagingSenderId: "1077837084849",
+            appId: "1:1077837084849:web:f801c6e51636957c564a90"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const firestore = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
         const MAIN_CATS = ['synonyms', 'idioms', 'oneword', 'antonyms'];
         const ALL_TABS = ['synonyms', 'idioms', 'oneword', 'antonyms', 'saved', 'forgot'];
         const ALLOWED_BATCHES = [50, 100, 200, 300, 400, 500];
+
+        let currentUser = null;
+        let authMode = 'login';
+        let masterDataCache = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
+        let masterWordSets = { synonyms: new Set(), idioms: new Set(), oneword: new Set(), antonyms: new Set() };
 
         let db = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
         let missedQueue = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
         let importantWords = [];
         let forgotWordsList = [];
         let dailyStats = { lastActiveDate: '', streakDays: 0, todayDate: '', todayCount: 0 };
+        let categorySessions = {};
         let currentCategory = 'synonyms';
         let batchSize = 100;
         let currentQueue = [];
@@ -199,7 +398,297 @@
         let batchReviewedCount = 0;
         let visibleGridLimit = 40;
         let lastActionSnapshot = null;
+        let cloudSyncTimer = null;
 
+        // ---------------- Auth UI Functions ----------------
+        function showAuthMessage(text, isError = true) {
+            const el = document.getElementById('authMsg');
+            el.innerText = text;
+            el.className = 'auth-msg ' + (isError ? 'error' : 'success');
+        }
+
+        function clearAuthMessage() {
+            const el = document.getElementById('authMsg');
+            el.innerText = '';
+            el.className = 'auth-msg';
+        }
+
+        function switchAuthMode(mode) {
+            authMode = mode;
+            clearAuthMessage();
+            const isSignup = mode === 'signup';
+            document.getElementById('tabLogin').classList.toggle('active', !isSignup);
+            document.getElementById('tabSignup').classList.toggle('active', isSignup);
+            document.getElementById('nameGroup').style.display = isSignup ? 'block' : 'none';
+            document.getElementById('confirmPassGroup').style.display = isSignup ? 'block' : 'none';
+            document.getElementById('forgotRow').style.display = isSignup ? 'none' : 'flex';
+            document.getElementById('authSubmitBtn').innerText = isSignup ? 'Create Account' : 'Login';
+            document.getElementById('authName').required = isSignup;
+            document.getElementById('authConfirmPassword').required = isSignup;
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerText = '🙈';
+            } else {
+                input.type = 'password';
+                btn.innerText = '👁️';
+            }
+        }
+
+        async function handleEmailAuth(e) {
+            e.preventDefault();
+            clearAuthMessage();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const submitBtn = document.getElementById('authSubmitBtn');
+            submitBtn.disabled = true;
+
+            try {
+                if (authMode === 'signup') {
+                    const name = document.getElementById('authName').value.trim();
+                    const confirmPass = document.getElementById('authConfirmPassword').value;
+                    if (!name) throw new Error('Please enter your full name.');
+                    if (password !== confirmPass) throw new Error('Passwords do not match.');
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(cred.user, { displayName: name });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                showAuthMessage(formatFirebaseError(err), true);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function handleGoogleLogin() {
+            clearAuthMessage();
+            try {
+                await signInWithPopup(auth, googleProvider);
+            } catch (err) {
+                showAuthMessage(formatFirebaseError(err), true);
+            }
+        }
+
+        async function handleForgotPassword() {
+            clearAuthMessage();
+            const email = document.getElementById('authEmail').value.trim();
+            if (!email) {
+                showAuthMessage('Please enter your Email ID first, then click Forgot Password.', true);
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showAuthMessage('Password reset link sent to your email! Check Inbox/Spam.', false);
+            } catch (err) {
+                showAuthMessage(formatFirebaseError(err), true);
+            }
+        }
+
+        async function handleLogout() {
+            if (!confirm('Kya aap Logout karna chahte hain?')) return;
+            await syncToCloudImmediate();
+            toggleSidebar();
+            await signOut(auth);
+        }
+
+        function formatFirebaseError(err) {
+            const code = err.code || '';
+            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'Invalid email or password.';
+            if (code === 'auth/email-already-in-use') return 'Ye email pehle se registered hai. Login tab use karein.';
+            if (code === 'auth/weak-password') return 'Password kam se kam 6 characters ka hona chahiye.';
+            if (code === 'auth/popup-closed-by-user') return 'Google login popup band ho gaya.';
+            if (code === 'auth/unauthorized-domain') return 'Domain authorized nahi hai. Firebase Authentication Settings me apna domain add karein.';
+            return err.message || 'Something went wrong. Please try again.';
+        }
+
+        // ---------------- Master Data & Cloud Sync ----------------
+        async function fetchMasterWordsJson() {
+            try {
+                const res = await fetch('./words.json?v=' + Date.now());
+                if (!res.ok) return;
+                const data = await res.json();
+                MAIN_CATS.forEach(cat => {
+                    masterDataCache[cat] = Array.isArray(data[cat]) ? data[cat] : [];
+                    masterWordSets[cat] = new Set(masterDataCache[cat].map(w => (w.word || '').toLowerCase().trim()));
+                });
+            } catch (e) {
+                console.warn('words.json not loaded or offline:', e);
+            }
+        }
+
+        function buildCompactCloudPayload() {
+            const progressMap = { synonyms: {}, idioms: {}, oneword: {}, antonyms: {} };
+            const customWords = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
+
+            MAIN_CATS.forEach(cat => {
+                (db[cat] || []).forEach(item => {
+                    if (!item.word) return;
+                    const key = item.word.toLowerCase().trim();
+                    if ((item.streak || 0) > 0 || item.firstRememberedDate || item.lastRememberedDate) {
+                        progressMap[cat][key] = {
+                            s: item.streak || 0,
+                            f: item.firstRememberedDate || null,
+                            l: item.lastRememberedDate || null
+                        };
+                    }
+                    if (masterWordSets[cat].size > 0 && !masterWordSets[cat].has(key)) {
+                        customWords[cat].push(item);
+                    }
+                });
+            });
+
+            return {
+                profile: {
+                    name: currentUser.displayName || currentUser.email.split('@')[0],
+                    email: currentUser.email,
+                    updatedAt: new Date().toISOString()
+                },
+                progressMap,
+                customWords,
+                missedQueue,
+                importantWords,
+                forgotWordsList,
+                dailyStats,
+                batchSize,
+                lastCategory: currentCategory,
+                categorySessions
+            };
+        }
+
+        function rebuildDbFromMasterAndCloud(cloudData) {
+            const freshDb = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
+            const progressMap = (cloudData && cloudData.progressMap) || {};
+            const customWords = (cloudData && cloudData.customWords) || {};
+
+            MAIN_CATS.forEach(cat => {
+                const seen = new Set();
+                const catProg = progressMap[cat] || {};
+
+                // 1. Load Master Words
+                (masterDataCache[cat] || []).forEach(mItem => {
+                    if (!mItem.word) return;
+                    const key = mItem.word.toLowerCase().trim();
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    const p = catProg[key];
+                    freshDb[cat].push({
+                        word: mItem.word, part: mItem.part || '', hindi: mItem.hindi || '',
+                        eng: mItem.eng || '', syn: mItem.syn || '', ant: mItem.ant || '',
+                        ex: mItem.ex || '',
+                        streak: p ? (p.s || 0) : 0,
+                        firstRememberedDate: p ? (p.f || null) : null,
+                        lastRememberedDate: p ? (p.l || null) : null
+                    });
+                });
+
+                // 2. Append Custom Words
+                (customWords[cat] || []).forEach(cItem => {
+                    if (!cItem.word) return;
+                    const key = cItem.word.toLowerCase().trim();
+                    if (seen.has(key)) return;
+                    seen.add(key);
+                    const p = catProg[key];
+                    freshDb[cat].push({
+                        word: cItem.word, part: cItem.part || '', hindi: cItem.hindi || '',
+                        eng: cItem.eng || '', syn: cItem.syn || '', ant: cItem.ant || '',
+                        ex: cItem.ex || '',
+                        streak: p ? (p.s || 0) : (cItem.streak || 0),
+                        firstRememberedDate: p ? (p.f || null) : (cItem.firstRememberedDate || null),
+                        lastRememberedDate: p ? (p.l || null) : (cItem.lastRememberedDate || null)
+                    });
+                });
+            });
+
+            db = freshDb;
+        }
+
+        function setSyncBadge(text, color = 'var(--accent-green)') {
+            const el = document.getElementById('syncStatus');
+            if (el) {
+                el.innerText = text;
+                el.style.color = color;
+            }
+        }
+
+        function scheduleCloudSync() {
+            if (!currentUser) return;
+            setSyncBadge('Syncing...', '#fbbf24');
+            clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => {
+                syncToCloudImmediate();
+            }, 900);
+        }
+
+        async function syncToCloudImmediate() {
+            if (!currentUser) return;
+            try {
+                setSyncBadge('Syncing...', '#fbbf24');
+                const userRef = doc(firestore, 'users', currentUser.uid);
+                await setDoc(userRef, buildCompactCloudPayload(), { merge: true });
+                setSyncBadge('Sync ✓', 'var(--accent-green)');
+            } catch (err) {
+                console.error('Cloud sync failed:', err);
+                setSyncBadge('Offline ⚠', 'var(--accent-red)');
+            }
+        }
+
+        async function manualCloudSync() {
+            await syncToCloudImmediate();
+            alert('Cloud sync complete! Aapka data सुरक्षित save ho gaya hai.');
+        }
+
+        async function initializeUserSession(user) {
+            currentUser = user;
+            const displayName = user.displayName || user.email.split('@')[0];
+            document.getElementById('topUserName').innerText = displayName;
+            document.getElementById('sidebarUserName').innerText = displayName;
+            document.getElementById('sidebarUserEmail').innerText = user.email;
+
+            await fetchMasterWordsJson();
+
+            try {
+                const userRef = doc(firestore, 'users', user.uid);
+                const snap = await getDoc(userRef);
+
+                if (snap.exists()) {
+                    // Load from Cloud
+                    const data = snap.data();
+                    rebuildDbFromMasterAndCloud(data);
+                    missedQueue = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, data.missedQueue || {});
+                    importantWords = Array.isArray(data.importantWords) ? data.importantWords : [];
+                    forgotWordsList = Array.isArray(data.forgotWordsList) ? data.forgotWordsList : [];
+                    dailyStats = Object.assign({ lastActiveDate: '', streakDays: 0, todayDate: '', todayCount: 0 }, data.dailyStats || {});
+                    categorySessions = data.categorySessions || {};
+                    batchSize = ALLOWED_BATCHES.includes(data.batchSize) ? data.batchSize : 100;
+                    currentCategory = ALL_TABS.includes(data.lastCategory) ? data.lastCategory : 'synonyms';
+                    saveToLocalOnly();
+                } else {
+                    // First Login: Smart Auto-Upload of existing 3-day localStorage progress
+                    loadFromLocalStorage();
+                    mergeMasterDataIntoLocalDb();
+                    await syncToCloudImmediate();
+                }
+            } catch (err) {
+                console.error('Error loading cloud data, falling back to local:', err);
+                loadFromLocalStorage();
+                mergeMasterDataIntoLocalDb();
+                setSyncBadge('Offline ⚠', 'var(--accent-red)');
+            }
+
+            normalizeDailyStats();
+            enforce15DayRule();
+
+            document.getElementById('appLoader').style.display = 'none';
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            switchCategory(currentCategory);
+        }
+
+        // ---------------- Core App Logic ----------------
         function getTodayDateStr() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -209,9 +698,7 @@
             if (!dateStr1 || !dateStr2) return 0;
             const [y1, m1, d1] = dateStr1.split('-').map(Number);
             const [y2, m2, d2] = dateStr2.split('-').map(Number);
-            const t1 = new Date(y1, m1 - 1, d1).getTime();
-            const t2 = new Date(y2, m2 - 1, d2).getTime();
-            return Math.floor((t2 - t1) / 86400000);
+            return Math.floor((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 86400000);
         }
 
         function startLiveClock() {
@@ -226,19 +713,46 @@
             setInterval(tick, 1000);
         }
 
-        function loadFromStorage() {
-            try { if (localStorage.getItem('ssc_blackbook_db')) db = Object.assign(db, JSON.parse(localStorage.getItem('ssc_blackbook_db'))); } catch (e) {}
-            try { if (localStorage.getItem('ssc_blackbook_missed')) missedQueue = Object.assign(missedQueue, JSON.parse(localStorage.getItem('ssc_blackbook_missed'))); } catch (e) {}
+        function loadFromLocalStorage() {
+            try { if (localStorage.getItem('ssc_blackbook_db')) db = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, JSON.parse(localStorage.getItem('ssc_blackbook_db'))); } catch (e) {}
+            try { if (localStorage.getItem('ssc_blackbook_missed')) missedQueue = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, JSON.parse(localStorage.getItem('ssc_blackbook_missed'))); } catch (e) {}
             try { if (localStorage.getItem('ssc_blackbook_important_words')) importantWords = JSON.parse(localStorage.getItem('ssc_blackbook_important_words')) || []; } catch (e) {}
             try { if (localStorage.getItem('ssc_blackbook_forgot_words')) forgotWordsList = JSON.parse(localStorage.getItem('ssc_blackbook_forgot_words')) || []; } catch (e) {}
-            try { if (localStorage.getItem('ssc_blackbook_daily_stats')) dailyStats = Object.assign(dailyStats, JSON.parse(localStorage.getItem('ssc_blackbook_daily_stats'))); } catch (e) {}
+            try { if (localStorage.getItem('ssc_blackbook_daily_stats')) dailyStats = Object.assign({ lastActiveDate: '', streakDays: 0, todayDate: '', todayCount: 0 }, JSON.parse(localStorage.getItem('ssc_blackbook_daily_stats'))); } catch (e) {}
+
+            ALL_TABS.forEach(cat => {
+                try {
+                    const s = JSON.parse(localStorage.getItem('ssc_blackbook_session_' + cat));
+                    if (s) categorySessions[cat] = s;
+                } catch (e) {}
+            });
 
             const savedSize = parseInt(localStorage.getItem('ssc_blackbook_batchSize'));
             if (ALLOWED_BATCHES.includes(savedSize)) batchSize = savedSize;
 
             const savedCat = localStorage.getItem('ssc_blackbook_last_cat');
             if (ALL_TABS.includes(savedCat)) currentCategory = savedCat;
+        }
 
+        function mergeMasterDataIntoLocalDb() {
+            MAIN_CATS.forEach(cat => {
+                const existingSet = new Set((db[cat] || []).map(item => (item.word || '').toLowerCase().trim()));
+                (masterDataCache[cat] || []).forEach(mItem => {
+                    if (!mItem.word) return;
+                    const key = mItem.word.toLowerCase().trim();
+                    if (!existingSet.has(key)) {
+                        db[cat].push({
+                            word: mItem.word, part: mItem.part || '', hindi: mItem.hindi || '',
+                            eng: mItem.eng || '', syn: mItem.syn || '', ant: mItem.ant || '',
+                            ex: mItem.ex || '', streak: 0, firstRememberedDate: null, lastRememberedDate: null
+                        });
+                        existingSet.add(key);
+                    }
+                });
+            });
+        }
+
+        function normalizeDailyStats() {
             const today = getTodayDateStr();
             if (dailyStats.todayDate !== today) {
                 dailyStats.todayDate = today;
@@ -267,7 +781,13 @@
             if (changed) saveToStorage();
         }
 
-        function saveToStorage() {
+        function saveToLocalOnly() {
+            categorySessions[currentCategory] = {
+                date: getTodayDateStr(),
+                currentQueue,
+                currentWordIndex,
+                batchReviewedCount
+            };
             localStorage.setItem('ssc_blackbook_db', JSON.stringify(db));
             localStorage.setItem('ssc_blackbook_missed', JSON.stringify(missedQueue));
             localStorage.setItem('ssc_blackbook_important_words', JSON.stringify(importantWords));
@@ -275,45 +795,12 @@
             localStorage.setItem('ssc_blackbook_daily_stats', JSON.stringify(dailyStats));
             localStorage.setItem('ssc_blackbook_batchSize', batchSize.toString());
             localStorage.setItem('ssc_blackbook_last_cat', currentCategory);
-            localStorage.setItem('ssc_blackbook_session_' + currentCategory, JSON.stringify({
-                date: getTodayDateStr(),
-                currentQueue,
-                currentWordIndex,
-                batchReviewedCount
-            }));
+            localStorage.setItem('ssc_blackbook_session_' + currentCategory, JSON.stringify(categorySessions[currentCategory]));
         }
 
-        async function syncMasterWords() {
-            try {
-                const response = await fetch('words.json?t=' + Date.now());
-                if (!response.ok) return;
-                const masterData = await response.json();
-                let updated = false;
-                MAIN_CATS.forEach(cat => {
-                    if (Array.isArray(masterData[cat])) {
-                        const existingSet = new Set((db[cat] || []).map(item => item.word.toLowerCase().trim()));
-                        masterData[cat].forEach(mItem => {
-                            if (!mItem.word) return;
-                            const key = mItem.word.toLowerCase().trim();
-                            if (!existingSet.has(key)) {
-                                db[cat].push({
-                                    word: mItem.word, part: mItem.part || '', hindi: mItem.hindi || '',
-                                    eng: mItem.eng || '', syn: mItem.syn || '', ant: mItem.ant || '',
-                                    ex: mItem.ex || '', streak: 0, firstRememberedDate: null, lastRememberedDate: null
-                                });
-                                existingSet.add(key);
-                                updated = true;
-                            }
-                        });
-                    }
-                });
-                if (updated) {
-                    saveToStorage();
-                    updateUIPills();
-                    renderSavedGrid();
-                    if (!currentQueue || currentQueue.length === 0) switchCategory(currentCategory);
-                }
-            } catch (err) {}
+        function saveToStorage() {
+            saveToLocalOnly();
+            scheduleCloudSync();
         }
 
         function getActiveSourceList(cat) {
@@ -360,8 +847,10 @@
             updateBatchPillsUI();
 
             const today = getTodayDateStr();
-            let savedSession = null;
-            try { savedSession = JSON.parse(localStorage.getItem('ssc_blackbook_session_' + cat)); } catch (e) {}
+            let savedSession = categorySessions[cat] || null;
+            if (!savedSession) {
+                try { savedSession = JSON.parse(localStorage.getItem('ssc_blackbook_session_' + cat)); } catch (e) {}
+            }
 
             if (
                 savedSession &&
@@ -408,7 +897,6 @@
                 let todayForgotSet = new Set(normalizedMissed.filter(m => m.forgotDate === today).map(m => m.word.toLowerCase().trim()));
                 let pastForgotSet = new Set(normalizedMissed.filter(m => m.forgotDate < today).map(m => m.word.toLowerCase().trim()));
 
-                // Exclude learnt (5/5), forgot today, and already remembered today (so 15-day rule spreads across different days)
                 let eligiblePool = activeSet.filter(w => {
                     const key = (w.word || '').toLowerCase().trim();
                     if ((w.streak || 0) >= 5) return false;
@@ -523,7 +1011,6 @@
             emptyState.style.display = 'none';
 
             let wordItem = currentQueue[currentWordIndex];
-            // Sync live streak from main db if applicable
             if (MAIN_CATS.includes(currentCategory)) {
                 const liveItem = db[currentCategory].find(w => w.word === wordItem.word);
                 if (liveItem) wordItem.streak = liveItem.streak || 0;
@@ -561,7 +1048,6 @@
             let key = (currentObj.word || '').toLowerCase().trim();
             let origItem = MAIN_CATS.includes(currentCategory) ? db[currentCategory].find(w => w.word === currentObj.word) : null;
 
-            // Save snapshot for Undo
             lastActionSnapshot = {
                 category: currentCategory,
                 word: currentObj.word,
@@ -596,7 +1082,6 @@
                 forgotWordsList.unshift({ ...currentObj, streak: 0 });
             }
 
-            // Update Daily Streak & Today Counter
             if (dailyStats.todayDate !== today) {
                 dailyStats.todayDate = today;
                 dailyStats.todayCount = 0;
@@ -674,7 +1159,7 @@
             saveToStorage();
             toggleSidebar();
             switchCategory(targetCat);
-            alert(`${addedCount} new words added!`);
+            alert(`${addedCount} new words added & synced to cloud!`);
         }
 
         function importWords() {
@@ -703,21 +1188,6 @@
             reader.readAsText(file);
         }
 
-        function downloadMasterFile() {
-            const cleanDb = { synonyms: [], idioms: [], oneword: [], antonyms: [] };
-            MAIN_CATS.forEach(cat => {
-                cleanDb[cat] = (db[cat] || []).map(w => ({
-                    word: w.word, part: w.part || '', hindi: w.hindi || '',
-                    eng: w.eng || '', syn: w.syn || '', ant: w.ant || '', ex: w.ex || ''
-                }));
-            });
-            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cleanDb, null, 2));
-            let a = document.createElement('a');
-            a.setAttribute("href", dataStr);
-            a.setAttribute("download", "words.json");
-            a.click();
-        }
-
         function downloadFullBackup() {
             let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ db, missedQueue, importantWords, forgotWordsList, dailyStats, batchSize }, null, 2));
             let a = document.createElement('a');
@@ -730,7 +1200,7 @@
             let file = input.files[0];
             if (!file) return;
             let reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     let imported = JSON.parse(e.target.result);
                     if (imported.db) {
@@ -740,9 +1210,10 @@
                         if (Array.isArray(imported.forgotWordsList)) forgotWordsList = imported.forgotWordsList;
                         if (imported.dailyStats) dailyStats = Object.assign(dailyStats, imported.dailyStats);
                     }
-                    saveToStorage();
+                    saveToLocalOnly();
+                    await syncToCloudImmediate();
                     switchCategory(currentCategory);
-                    alert("Backup restored!");
+                    alert("Backup restored & synced to cloud!");
                     toggleSidebar();
                 } catch (err) { alert("Invalid backup file!"); }
             };
@@ -815,13 +1286,45 @@
             loadMoreBtn.style.display = filtered.length > visibleGridLimit ? 'block' : 'none';
         }
 
-        window.onload = function() {
-            startLiveClock();
-            loadFromStorage();
-            enforce15DayRule();
-            switchCategory(currentCategory);
-            syncMasterWords();
-        };
+        // Expose functions to global window for HTML inline handlers
+        Object.assign(window, {
+            switchAuthMode,
+            togglePasswordVisibility,
+            handleEmailAuth,
+            handleGoogleLogin,
+            handleForgotPassword,
+            handleLogout,
+            manualCloudSync,
+            switchCategory,
+            setBatchSize,
+            toggleSidebar,
+            importSectionJsonFile,
+            importWords,
+            downloadFullBackup,
+            restoreBackup,
+            toggleSavedWord,
+            undoLastAction,
+            speakWord,
+            revealMeaning,
+            handleResponse,
+            startNextBatch,
+            resetAndRenderGrid,
+            loadMoreWords,
+            removeFromSpecialList
+        });
+
+        // Boot App
+        startLiveClock();
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                initializeUserSession(user);
+            } else {
+                currentUser = null;
+                document.getElementById('appLoader').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'none';
+                document.getElementById('authScreen').style.display = 'flex';
+            }
+        });
     </script>
 </body>
 </html>
