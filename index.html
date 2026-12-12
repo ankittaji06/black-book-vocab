@@ -1128,9 +1128,10 @@
             }
         }
 
-        function saveToLocalOnly() {
+       function saveToLocalOnly() {
+            const existingDate = categorySessions[currentCategory] && categorySessions[currentCategory].date;
             categorySessions[currentCategory] = {
-                date: (categorySessions[currentCategory] && categorySessions[currentCategory].date) || getTodayDateStr(),
+                date: existingDate || getTodayDateStr(),
                 currentQueue,
                 currentWordIndex,
                 batchReviewedCount
@@ -1145,9 +1146,14 @@
             localStorage.setItem('ssc_blackbook_session_' + currentCategory, JSON.stringify(categorySessions[currentCategory]));
         }
 
-        function saveToStorage() {
+        function saveToStorage(immediate = false) {
             saveToLocalOnly();
-            scheduleCloudSync();
+            if (immediate) {
+                clearTimeout(cloudSyncTimer);
+                syncToCloudImmediate();
+            } else {
+                scheduleCloudSync();
+            }
         }
 
         function getActiveSourceList(cat) {
@@ -1299,7 +1305,7 @@
                 currentWordIndex,
                 batchReviewedCount
             };
-            saveToStorage();
+            saveToStorage(true);
             updateUIPills();
             showNextWord();
         }
