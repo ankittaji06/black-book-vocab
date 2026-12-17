@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vocab Corner — Cloud Synced</title>
+    <!-- Website Icon / Logo -->
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    <link rel="apple-touch-icon" href="logo.jpg">
     <!-- QR Code Library for Dynamic UPI QR -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -61,12 +64,6 @@
             border: none; border-radius: 8px; font-size: 0.98rem; font-weight: 800; cursor: pointer; margin-top: 6px;
         }
         .auth-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .auth-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--text-muted); font-size: 0.82rem; }
-        .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-color); }
-        .google-btn {
-            width: 100%; padding: 11px; background: #fff; color: #111827; border: none; border-radius: 8px;
-            font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
-        }
         .auth-links { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.84rem; }
         .link-btn { background: none; border: none; color: var(--accent-blue); cursor: pointer; font-weight: 600; font-size: 0.84rem; }
         .auth-msg { margin-top: 12px; font-size: 0.85rem; padding: 9px 11px; border-radius: 8px; display: none; text-align: center; }
@@ -100,10 +97,83 @@
         .tab-btn.active { background-color: var(--accent-blue); color: #000; border-color: var(--accent-blue); }
         .header-section { margin-bottom: 14px; }
         .section-title { font-size: 1rem; color: var(--text-muted); margin-bottom: 10px; }
+
+        /* Row 1: Clickable Mode Buttons Together */
+        .mode-pills-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .pill-btn {
+            padding: 7px 14px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 700;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .pill-btn:hover { transform: translateY(-1px); }
+        .pill-btn:active { transform: translateY(0); }
+
+        .pill-btn.all-pill {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1.5px solid var(--accent-blue);
+            color: var(--accent-blue);
+        }
+        .pill-btn.all-pill.active-filter {
+            background: var(--accent-blue);
+            color: #000;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+        }
+
+        .pill-btn.learnt-pill {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1.5px solid var(--accent-green);
+            color: #86efac;
+        }
+        .pill-btn.learnt-pill.active-filter {
+            background: var(--accent-green);
+            color: #052e16;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+        }
+        .pill-btn.learnt-pill.active-filter span { color: #052e16; }
+
+        .pill-btn.saved-pill {
+            background: rgba(250, 204, 21, 0.12);
+            border: 1.5px solid #facc15;
+            color: #fde047;
+        }
+        .pill-btn.saved-pill.active-filter {
+            background: #facc15;
+            color: #000;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+        }
+        .pill-btn.saved-pill.active-filter span { color: #000; }
+
+        .pill-btn.forgot-pill {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1.5px solid var(--accent-red);
+            color: #fca5a5;
+        }
+        .pill-btn.forgot-pill.active-filter {
+            background: var(--accent-red);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+        }
+        .pill-btn.forgot-pill.active-filter span { color: #fff; }
+
+        /* Row 2: Non-Clickable Info Pills Together */
         .status-pills, .batch-pills-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-        .pill { background-color: var(--card-bg); border: 1.5px solid var(--border-color); padding: 6px 12px; border-radius: 9999px; font-size: 0.83rem; color: var(--text-muted); }
+        .pill { background-color: var(--card-bg); border: 1.5px solid var(--border-color); padding: 6px 12px; border-radius: 9999px; font-size: 0.83rem; color: var(--text-muted); user-select: none; }
         .pill span { color: var(--text-color); font-weight: 700; }
         .pill.streak-pill { border-color: #f59e0b; color: #fbbf24; }
+
         .batch-pill { background-color: var(--card-bg); border: 1.5px solid var(--border-color); color: var(--text-muted); padding: 5px 14px; border-radius: 9999px; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
         .batch-pill.active { background-color: var(--accent-blue); color: #000; border-color: var(--accent-blue); }
         .menu-btn { position: fixed; top: 14px; right: 14px; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; z-index: 999; }
@@ -133,6 +203,7 @@
         .streak-dots { color: var(--accent-blue); letter-spacing: 2px; }
         .word-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
         .main-word { font-size: 2.15rem; font-weight: 800; word-break: break-word; }
+        .word-pronunciation { font-size: 1.08rem; color: var(--accent-blue); font-weight: 600; margin-top: 4px; letter-spacing: 0.3px; }
         .speak-btn { background: rgba(56, 189, 248, 0.12); border: 1.5px solid var(--accent-blue); color: var(--accent-blue); border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         .part-of-speech { font-size: 0.98rem; color: var(--text-muted); font-style: italic; margin: 6px 0 16px; }
         .show-meaning-btn { background: none; border: 2px solid var(--border-color); color: var(--accent-blue); padding: 10px 28px; border-radius: 9999px; font-size: 1rem; font-weight: 600; cursor: pointer; }
@@ -150,6 +221,7 @@
         .words-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
         .word-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
         .grid-word { font-size: 1.12rem; font-weight: 700; }
+        .grid-pron { font-size: 0.85rem; color: var(--accent-blue); font-weight: 600; }
         .grid-detail { font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; }
         .grid-detail strong { color: var(--accent-blue); }
         .mini-remove-btn { margin-top: 6px; align-self: flex-start; background: rgba(239, 68, 68, 0.12); border: 1px solid var(--accent-red); color: var(--accent-red); padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
@@ -177,9 +249,9 @@
         .adm-btn-red { background: var(--accent-red); }
         .adm-btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-color); }
         .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 16px; }
-        .modal-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px; max-width: 500px; width: 100%; text-align: center; }
+        .modal-box { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; max-width: 460px; width: 100%; text-align: center; }
         .modal-box img { max-width: 100%; max-height: 70vh; border-radius: 8px; margin-bottom: 12px; }
-    </style>
+   </style>
 </head>
 <body>
 
@@ -190,15 +262,12 @@
         <div style="font-size:0.82rem; color:var(--text-muted);">Powered by Ankit</div>
     </div>
 
-    <!-- Login / Sign Up Screen -->
+    <!-- Login / Sign Up Screen (Email OR Phone Number + Password) -->
     <div class="auth-screen" id="authScreen" style="display:none;">
         <div class="auth-card">
             <div class="auth-logo">
                 <h1>Vocab Corner</h1>
                 <p>Cloud-Synced Spaced Revision</p>
-            </div>
-<div id="inAppWarn" style="display:none; background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#fde68a; padding:8px 10px; border-radius:8px; font-size:0.8rem; margin-bottom:12px; text-align:center;">
-                ⚠️ Google Login ke liye upar <b>⋮ (3 dots)</b> par click karke <b>"Open in Chrome / Browser"</b> karein.
             </div>
 
             <div class="auth-tabs">
@@ -213,8 +282,8 @@
                 </div>
 
                 <div class="input-group">
-                    <label for="authEmail">Email ID</label>
-                    <input type="email" id="authEmail" class="auth-input" placeholder="you@example.com" required>
+                    <label for="authIdentifier">Email ID or Phone Number</label>
+                    <input type="text" id="authIdentifier" class="auth-input" placeholder="you@example.com or 10-digit mobile" required>
                 </div>
 
                 <div class="input-group">
@@ -240,18 +309,6 @@
 
                 <button type="submit" class="auth-submit-btn" id="authSubmitBtn">Login</button>
             </form>
-
-            <div class="auth-divider">OR</div>
-
-            <button type="button" class="google-btn" id="googleLoginBtn" onclick="handleGoogleLogin()">
-                <svg width="18" height="18" viewBox="0 0 48 48">
-                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                </svg>
-                Continue with Google
-            </button>
 
             <div class="auth-msg" id="authMsg"></div>
 
@@ -289,7 +346,7 @@
                             <button type="button" onclick="copyUpiId()" style="background:var(--accent-blue); color:#000; border:none; border-radius:6px; padding:4px 10px; font-size:0.78rem; font-weight:700; cursor:pointer;">📋 Copy</button>
                         </div>
                     </div>
-                                        <div style="text-align:left; background:var(--bg-color); padding:12px; border-radius:10px; border:1px solid var(--border-color); margin-bottom:12px;">
+                    <div style="text-align:left; background:var(--bg-color); padding:12px; border-radius:10px; border:1px solid var(--border-color); margin-bottom:12px;">
                         <label style="font-size:0.8rem; font-weight:700; color:var(--text-color); display:block; margin-bottom:6px;">
                             Upload Payment Screenshot (Mandatory) *
                         </label>
@@ -323,25 +380,42 @@
             </div>
         </div>
 
+        <!-- Only 4 Main Category Tabs -->
         <div class="tabs">
             <button class="tab-btn active" onclick="switchCategory('synonyms')">Synonyms (0)</button>
             <button class="tab-btn" onclick="switchCategory('idioms')">Idioms (0)</button>
             <button class="tab-btn" onclick="switchCategory('oneword')">One Word (0)</button>
             <button class="tab-btn" onclick="switchCategory('antonyms')">Antonyms (0)</button>
-            <button class="tab-btn" onclick="switchCategory('saved')">Saved Words (0)</button>
-            <button class="tab-btn" onclick="switchCategory('forgot')">Forgot Words (0)</button>
         </div>
 
         <div class="header-section">
             <div class="section-title">↻ Words - spaced revision (<span id="current-cat-label">Synonyms</span>)</div>
+
+            <!-- Row 1: All 4 Clickable Mode Buttons Together -->
+            <div class="mode-pills-row">
+                <button type="button" class="pill-btn all-pill active-filter" id="btn-pill-all" onclick="setModeFilter('all')">
+                    All
+                </button>
+                <button type="button" class="pill-btn learnt-pill" id="btn-pill-learnt" onclick="setModeFilter('learnt')">
+                    ✓ <span id="pill-learnt">0</span> Learnt
+                </button>
+                <button type="button" class="pill-btn saved-pill" id="btn-pill-saved" onclick="setModeFilter('saved')">
+                    ★ <span id="pill-cat-saved">0</span> Saved
+                </button>
+                <button type="button" class="pill-btn forgot-pill" id="btn-pill-forgot" onclick="setModeFilter('forgot')">
+                    ✕ <span id="pill-cat-forgot">0</span> Forgot
+                </button>
+            </div>
+
+            <!-- Row 2: All Non-Clickable Info Pills Together -->
             <div class="status-pills">
                 <div class="pill"><span id="pill-due">0</span> due now</div>
                 <div class="pill"><span id="pill-saved">0</span> total</div>
-                <div class="pill"><span id="pill-learnt">0</span> learnt</div>
                 <div class="pill">Batch: <span id="pill-reviewed">0</span> / <span id="pill-target">100</span></div>
                 <div class="pill">Today: <span id="pill-today-done">0</span> done</div>
                 <div class="pill streak-pill">🔥 <span id="pill-day-streak">0</span> Day Streak</div>
             </div>
+
             <div class="batch-pills-row">
                 <span style="font-size:0.86rem; color:var(--text-muted); font-weight:600;">Batch Size:</span>
                 <button class="batch-pill" onclick="setBatchSize(50)">50</button>
@@ -363,11 +437,14 @@
             <div class="account-box">
                 <div class="account-name" id="sidebarUserName">User</div>
                 <div class="account-email" id="sidebarUserEmail">-</div>
+                <button class="sidebar-btn secondary" onclick="openProfileModal()">👤 My Profile</button>
                 <button class="sidebar-btn" onclick="manualCloudSync()">☁️ Sync Now</button>
                 <button class="sidebar-btn danger" onclick="handleLogout()">🚪 Logout</button>
             </div>
 
-            <div class="upload-section">
+            <!-- Admin-Only Upload Section -->
+            <div class="upload-section hidden" id="adminUploadSection">
+                <div style="font-size:0.82rem; font-weight:700; color:var(--accent-warn); margin-bottom:8px;">🔐 Admin Word Upload</div>
                 <select id="uploadCatSelect" class="cat-select">
                     <option value="synonyms">Synonyms</option>
                     <option value="idioms">Idioms</option>
@@ -397,6 +474,8 @@
                         <div class="main-word" id="card-word">-</div>
                         <button class="speak-btn" type="button" onclick="speakWord()" title="Pronounce">🔊</button>
                     </div>
+                    <!-- Hindi Pronunciation Hint -->
+                    <div class="word-pronunciation" id="card-pronunciation" style="display:none;"></div>
                     <div class="part-of-speech" id="card-part"></div>
                     <button class="show-meaning-btn" id="show-btn" onclick="revealMeaning()">Show Meaning</button>
                     <div class="meaning-details" id="meaning-details">
@@ -407,9 +486,10 @@
                         <div class="detail-item"><span class="label">Example:</span> <span id="card-ex">-</span></div>
                     </div>
                 </div>
+                <!-- Swapped Buttons: Remembered (Left) | Forgot (Right) -->
                 <div class="card-footer-buttons" id="card-buttons">
-                    <button class="action-btn forgot-btn" onclick="handleResponse(false)">✕ Forgot</button>
                     <button class="action-btn remembered-btn" onclick="handleResponse(true)">✓ Remembered</button>
+                    <button class="action-btn forgot-btn" onclick="handleResponse(false)">✕ Forgot</button>
                 </div>
             </div>
 
@@ -421,9 +501,9 @@
             </div>
         </div>
 
-        <div class="saved-words-section">
+        <div class="saved-words-section" id="bottomGridSection">
             <div class="saved-header">
-                <div style="font-size:1.25rem; font-weight:700;" id="bottomSectionTitle">All saved words</div>
+                <div style="font-size:1.25rem; font-weight:700;" id="bottomSectionTitle">All Synonyms words</div>
                 <input type="text" id="searchInput" class="search-box" style="max-width:250px;" placeholder="Search word..." oninput="resetAndRenderGrid()">
             </div>
             <div class="words-grid" id="all-words-grid"></div>
@@ -434,6 +514,33 @@
             © 2026 <strong>Vocab Corner</strong> • All Rights Reserved<br>
             Powered by <strong>Ankit</strong>
         </footer>
+    </div>
+
+    <!-- User Profile Modal (Only 4 Fields) -->
+    <div id="profileModal" class="modal-bg hidden">
+        <div class="modal-box" style="text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="color:var(--accent-blue);">👤 My Profile</h3>
+                <button type="button" onclick="closeProfileModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.3rem; cursor:pointer;">✕</button>
+            </div>
+            <div class="input-group">
+                <label for="profName">Full Name</label>
+                <input type="text" id="profName" class="auth-input" placeholder="Apna poora naam likhein">
+            </div>
+            <div class="input-group">
+                <label for="profPhone">Phone Number</label>
+                <input type="tel" id="profPhone" class="auth-input" placeholder="10-digit mobile number">
+            </div>
+            <div class="input-group">
+                <label for="profEmail">Email ID</label>
+                <input type="email" id="profEmail" class="auth-input" placeholder="you@example.com">
+            </div>
+            <div class="input-group">
+                <label for="profExam">Target Exam</label>
+                <input type="text" id="profExam" class="auth-input" placeholder="e.g. SSC CGL, CHSL, CPO, MTS">
+            </div>
+            <button type="button" class="auth-submit-btn" onclick="saveUserProfile()">Save Profile</button>
+        </div>
     </div>
 
     <!-- Private Admin Panel View -->
@@ -535,9 +642,6 @@
             signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
             updateProfile,
-            signInWithPopup,
-            signInWithRedirect,
-            GoogleAuthProvider,
             sendPasswordResetEmail,
             signOut
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -552,11 +656,10 @@
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         // =========================================================================
-        // 1. APNI ADMIN GMAIL ID AUR FIREBASE CONFIG YAHAN PASTE KAREIN
+        // 1. ADMIN GMAIL ID & FIREBASE CONFIG
         // =========================================================================
         const ADMIN_EMAIL = "ankitmeena1082002@gmail.com";
 
-          // Your Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyCGPdHwHYSX-JYSQAAttE37rjNioS5aoVs",
             authDomain: "vocab-corner.firebaseapp.com",
@@ -565,21 +668,20 @@
             messagingSenderId: "1077837084849",
             appId: "1:1077837084849:web:f801c6e51636957c564a90"
         };
-
         // =========================================================================
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const firestore = getFirestore(app);
-        const googleProvider = new GoogleAuthProvider();
 
         const MAIN_CATS = ['synonyms', 'idioms', 'oneword', 'antonyms'];
-        const ALL_TABS = ['synonyms', 'idioms', 'oneword', 'antonyms', 'saved', 'forgot'];
         const ALLOWED_BATCHES = [50, 100, 200, 300, 400, 500];
+        const PHONE_DOMAIN = '@phone.vocabcorner.app';
 
         let currentUser = null;
         let isAdminUser = false;
         let userAccessStatus = 'locked';
+        let userProfileData = { name: '', phone: '', email: '', targetExam: '' };
         let globalConfig = { price: 99, upiId: '', payeeName: 'Vocab Corner', bannerText: '', bannerActive: false };
         let globalCoupons = {};
         let appliedCoupon = null;
@@ -597,6 +699,7 @@
         let dailyStats = { lastActiveDate: '', streakDays: 0, todayDate: '', todayCount: 0 };
         let categorySessions = {};
         let currentCategory = 'synonyms';
+        let activePillFilter = 'all'; // 'all' | 'learnt' | 'saved' | 'forgot'
         let batchSize = 100;
         let currentQueue = [];
         let currentWordIndex = -1;
@@ -605,7 +708,20 @@
         let lastActionSnapshot = null;
         let cloudSyncTimer = null;
 
-        // ---------------- Auth UI Functions ----------------
+        // ---------------- Auth Helpers (Email OR Phone Number) ----------------
+        function parseIdentifier(rawInput) {
+            const val = rawInput.trim();
+            const digitsOnly = val.replace(/[\s\-+]/g, '');
+            const clean10 = digitsOnly.length === 12 && digitsOnly.startsWith('91') ? digitsOnly.slice(2) : digitsOnly;
+            if (/^\d{10}$/.test(clean10)) {
+                return { isPhone: true, authEmail: clean10 + PHONE_DOMAIN, phone: clean10, displayEmail: '' };
+            }
+            if (val.includes('@') && val.includes('.')) {
+                return { isPhone: false, authEmail: val.toLowerCase(), phone: '', displayEmail: val.toLowerCase() };
+            }
+            return null;
+        }
+
         function showAuthMessage(text, isError = true) {
             const el = document.getElementById('authMsg');
             el.innerText = text;
@@ -646,21 +762,33 @@
         async function handleEmailAuth(e) {
             e.preventDefault();
             clearAuthMessage();
-            const email = document.getElementById('authEmail').value.trim();
+            const rawId = document.getElementById('authIdentifier').value;
+            const parsed = parseIdentifier(rawId);
             const password = document.getElementById('authPassword').value;
             const submitBtn = document.getElementById('authSubmitBtn');
-            submitBtn.disabled = true;
 
+            if (!parsed) {
+                showAuthMessage('Sahi Email ID ya 10-digit Mobile Number dalein.', true);
+                return;
+            }
+
+            submitBtn.disabled = true;
             try {
                 if (authMode === 'signup') {
                     const name = document.getElementById('authName').value.trim();
                     const confirmPass = document.getElementById('authConfirmPassword').value;
                     if (!name) throw new Error('Please enter your full name.');
                     if (password !== confirmPass) throw new Error('Passwords do not match.');
-                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    const cred = await createUserWithEmailAndPassword(auth, parsed.authEmail, password);
                     await updateProfile(cred.user, { displayName: name });
+                    userProfileData = {
+                        name,
+                        phone: parsed.phone || '',
+                        email: parsed.displayEmail || '',
+                        targetExam: ''
+                    };
                 } else {
-                    await signInWithEmailAndPassword(auth, email, password);
+                    await signInWithEmailAndPassword(auth, parsed.authEmail, password);
                 }
             } catch (err) {
                 showAuthMessage(formatFirebaseError(err), true);
@@ -669,29 +797,21 @@
             }
         }
 
-        async function handleGoogleLogin() {
-            clearAuthMessage();
-            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-            try {
-                if (isMobile) {
-                    await signInWithRedirect(auth, googleProvider);
-                } else {
-                    await signInWithPopup(auth, googleProvider);
-                }
-            } catch (err) {
-                showAuthMessage(formatFirebaseError(err), true);
-            }
-        }
         async function handleForgotPassword() {
             clearAuthMessage();
-            const email = document.getElementById('authEmail').value.trim();
-            if (!email) {
-                showAuthMessage('Please enter your Email ID first, then click Forgot Password.', true);
+            const rawId = document.getElementById('authIdentifier').value;
+            const parsed = parseIdentifier(rawId);
+            if (!parsed) {
+                showAuthMessage('Pehle apna Email ID dalein, phir Forgot Password par click karein.', true);
+                return;
+            }
+            if (parsed.isPhone) {
+                showAuthMessage('Password reset link sirf Email ID par bheja ja sakta hai. Phone account ke liye Admin se contact karein.', true);
                 return;
             }
             try {
-                await sendPasswordResetEmail(auth, email);
-                showAuthMessage('Password reset link sent to your email! Check Inbox/Spam.', false);
+                await sendPasswordResetEmail(auth, parsed.authEmail);
+                showAuthMessage('Password reset link aapke email par bhej diya gaya hai! Inbox/Spam check karein.', false);
             } catch (err) {
                 showAuthMessage(formatFirebaseError(err), true);
             }
@@ -710,12 +830,47 @@
 
         function formatFirebaseError(err) {
             const code = err.code || '';
-            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'Invalid email or password.';
-            if (code === 'auth/email-already-in-use') return 'Ye email pehle se registered hai. Login tab use karein.';
+            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'Invalid Email/Phone or Password.';
+            if (code === 'auth/email-already-in-use') return 'Ye Email ya Phone Number pehle se registered hai. Login tab use karein.';
             if (code === 'auth/weak-password') return 'Password kam se kam 6 characters ka hona chahiye.';
-            if (code === 'auth/popup-closed-by-user') return 'Google login popup band ho gaya.';
             if (code === 'auth/unauthorized-domain') return 'Domain authorized nahi hai. Firebase Authentication Settings me apna domain add karein.';
             return err.message || 'Something went wrong. Please try again.';
+        }
+
+        // ---------------- Profile Modal Functions ----------------
+        function openProfileModal() {
+            document.getElementById('profName').value = userProfileData.name || '';
+            document.getElementById('profPhone').value = userProfileData.phone || '';
+            document.getElementById('profEmail').value = userProfileData.email || '';
+            document.getElementById('profExam').value = userProfileData.targetExam || '';
+            toggleSidebar();
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+
+        async function saveUserProfile() {
+            const name = document.getElementById('profName').value.trim();
+            const phone = document.getElementById('profPhone').value.trim();
+            const email = document.getElementById('profEmail').value.trim();
+            const targetExam = document.getElementById('profExam').value.trim();
+
+            userProfileData = { name, phone, email, targetExam };
+
+            const displayName = name || currentUser.email.split('@')[0];
+            document.getElementById('topUserName').innerText = displayName;
+            document.getElementById('sidebarUserName').innerText = displayName;
+            document.getElementById('sidebarUserEmail').innerText = email || phone || '-';
+
+            try {
+                if (name && currentUser) await updateProfile(currentUser, { displayName: name });
+            } catch (e) {}
+
+            await syncToCloudImmediate();
+            closeProfileModal();
+            alert('Profile successfully save ho gayi!');
         }
 
         // ---------------- Global Settings & Payment Lock ----------------
@@ -778,8 +933,7 @@
             document.getElementById('qrSection').classList.remove('hidden');
             submitBtn.innerText = 'Submit for Verification';
             submitBtn.disabled = !compressedScreenshotBase64;
-
-                    }
+        }
 
         function copyUpiId() {
             const upi = globalConfig.upiId;
@@ -787,6 +941,7 @@
             navigator.clipboard.writeText(upi);
             alert('UPI ID copied: ' + upi);
         }
+
         function applyCouponCode() {
             const code = document.getElementById('couponInput').value.trim().toUpperCase();
             if (!code || !globalCoupons[code]) {
@@ -886,8 +1041,10 @@
 
             return {
                 profile: {
-                    name: currentUser.displayName || currentUser.email.split('@')[0],
-                    email: currentUser.email,
+                    name: userProfileData.name || currentUser.displayName || currentUser.email.split('@')[0],
+                    phone: userProfileData.phone || '',
+                    email: userProfileData.email || (currentUser.email.endsWith(PHONE_DOMAIN) ? '' : currentUser.email),
+                    targetExam: userProfileData.targetExam || '',
                     updatedAt: new Date().toISOString()
                 },
                 progressMap,
@@ -918,7 +1075,9 @@
                     seen.add(key);
                     const p = catProg[key];
                     freshDb[cat].push({
-                        word: mItem.word, part: mItem.part || '', hindi: mItem.hindi || '',
+                        word: mItem.word,
+                        pronunciation: mItem.pronunciation || mItem.pron || '',
+                        part: mItem.part || '', hindi: mItem.hindi || '',
                         eng: mItem.eng || '', syn: mItem.syn || '', ant: mItem.ant || '',
                         ex: mItem.ex || '',
                         streak: p ? (p.s || 0) : 0,
@@ -934,7 +1093,9 @@
                     seen.add(key);
                     const p = catProg[key];
                     freshDb[cat].push({
-                        word: cItem.word, part: cItem.part || '', hindi: cItem.hindi || '',
+                        word: cItem.word,
+                        pronunciation: cItem.pronunciation || cItem.pron || '',
+                        part: cItem.part || '', hindi: cItem.hindi || '',
                         eng: cItem.eng || '', syn: cItem.syn || '', ant: cItem.ant || '',
                         ex: cItem.ex || '',
                         streak: p ? (p.s || 0) : (cItem.streak || 0),
@@ -984,12 +1145,11 @@
 
         async function initializeUserSession(user) {
             currentUser = user;
+            const isPhoneAuth = (user.email || '').endsWith(PHONE_DOMAIN);
             isAdminUser = (user.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
-            const displayName = user.displayName || user.email.split('@')[0];
-            document.getElementById('topUserName').innerText = displayName;
-            document.getElementById('sidebarUserName').innerText = displayName;
-            document.getElementById('sidebarUserEmail').innerText = user.email;
+
             document.getElementById('adminTopBtn').classList.toggle('hidden', !isAdminUser);
+            document.getElementById('adminUploadSection').classList.toggle('hidden', !isAdminUser);
 
             await loadGlobalSettings();
             await fetchMasterWordsJson();
@@ -1001,6 +1161,13 @@
                 if (snap.exists()) {
                     const data = snap.data();
                     userAccessStatus = isAdminUser ? 'approved' : (data.accessStatus || 'locked');
+                    const p = data.profile || {};
+                    userProfileData = {
+                        name: p.name || user.displayName || user.email.split('@')[0],
+                        phone: p.phone || (isPhoneAuth ? user.email.split('@')[0] : ''),
+                        email: p.email || (isPhoneAuth ? '' : user.email),
+                        targetExam: p.targetExam || ''
+                    };
                     rebuildDbFromMasterAndCloud(data);
                     missedQueue = Object.assign({ synonyms: [], idioms: [], oneword: [], antonyms: [] }, data.missedQueue || {});
                     importantWords = Array.isArray(data.importantWords) ? data.importantWords : [];
@@ -1008,9 +1175,15 @@
                     dailyStats = Object.assign({ lastActiveDate: '', streakDays: 0, todayDate: '', todayCount: 0 }, data.dailyStats || {});
                     categorySessions = data.categorySessions || {};
                     batchSize = ALLOWED_BATCHES.includes(data.batchSize) ? data.batchSize : 100;
-                    currentCategory = ALL_TABS.includes(data.lastCategory) ? data.lastCategory : 'synonyms';
+                    currentCategory = MAIN_CATS.includes(data.lastCategory) ? data.lastCategory : 'synonyms';
                 } else {
                     userAccessStatus = isAdminUser ? 'approved' : 'locked';
+                    userProfileData = {
+                        name: userProfileData.name || user.displayName || user.email.split('@')[0],
+                        phone: userProfileData.phone || (isPhoneAuth ? user.email.split('@')[0] : ''),
+                        email: userProfileData.email || (isPhoneAuth ? '' : user.email),
+                        targetExam: userProfileData.targetExam || ''
+                    };
                     loadFromLocalStorage();
                     mergeMasterDataIntoLocalDb();
                     await setDoc(userRef, {
@@ -1029,7 +1202,11 @@
                 setSyncBadge('Offline ⚠', 'var(--accent-red)');
             }
 
-            // Show/Hide Announcement Banner
+            const displayName = userProfileData.name || user.displayName || user.email.split('@')[0];
+            document.getElementById('topUserName').innerText = displayName;
+            document.getElementById('sidebarUserName').innerText = displayName;
+            document.getElementById('sidebarUserEmail').innerText = userProfileData.email || userProfileData.phone || '-';
+
             const bannerEl = document.getElementById('announcementBanner');
             if (globalConfig.bannerActive && globalConfig.bannerText) {
                 bannerEl.innerText = globalConfig.bannerText;
@@ -1051,7 +1228,7 @@
             switchCategory(currentCategory);
         }
 
-        // ---------------- Core App Logic (3x Gap Spaced Repetition, No 15-Day Reset) ----------------
+        // ---------------- Core App Logic (3x Gap Spaced Repetition) ----------------
         function getTodayDateStr() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1089,7 +1266,7 @@
             try { if (localStorage.getItem('ssc_blackbook_forgot_words')) forgotWordsList = JSON.parse(localStorage.getItem('ssc_blackbook_forgot_words')) || []; } catch (e) {}
             try { if (localStorage.getItem('ssc_blackbook_daily_stats')) dailyStats = Object.assign({ lastActiveDate: '', streakDays: 0, todayDate: '', todayCount: 0 }, JSON.parse(localStorage.getItem('ssc_blackbook_daily_stats'))); } catch (e) {}
 
-            ALL_TABS.forEach(cat => {
+            MAIN_CATS.forEach(cat => {
                 try {
                     const s = JSON.parse(localStorage.getItem('ssc_blackbook_session_' + cat));
                     if (s) categorySessions[cat] = s;
@@ -1100,7 +1277,7 @@
             if (ALLOWED_BATCHES.includes(savedSize)) batchSize = savedSize;
 
             const savedCat = localStorage.getItem('ssc_blackbook_last_cat');
-            if (ALL_TABS.includes(savedCat)) currentCategory = savedCat;
+            if (MAIN_CATS.includes(savedCat)) currentCategory = savedCat;
         }
 
         function mergeMasterDataIntoLocalDb() {
@@ -1111,7 +1288,9 @@
                     const key = mItem.word.toLowerCase().trim();
                     if (!existingSet.has(key)) {
                         db[cat].push({
-                            word: mItem.word, part: mItem.part || '', hindi: mItem.hindi || '',
+                            word: mItem.word,
+                            pronunciation: mItem.pronunciation || mItem.pron || '',
+                            part: mItem.part || '', hindi: mItem.hindi || '',
                             eng: mItem.eng || '', syn: mItem.syn || '', ant: mItem.ant || '',
                             ex: mItem.ex || '', streak: 0, nextDueDate: null, lastRememberedDate: null
                         });
@@ -1132,14 +1311,18 @@
             }
         }
 
-       function saveToLocalOnly() {
-            const existingDate = categorySessions[currentCategory] && categorySessions[currentCategory].date;
-            categorySessions[currentCategory] = {
-                date: existingDate || getTodayDateStr(),
-                currentQueue,
-                currentWordIndex,
-                batchReviewedCount
-            };
+        function saveToLocalOnly() {
+            // Only overwrite the saved normal session when in 'all' mode
+            if (activePillFilter === 'all') {
+                const existingDate = categorySessions[currentCategory] && categorySessions[currentCategory].date;
+                categorySessions[currentCategory] = {
+                    date: existingDate || getTodayDateStr(),
+                    currentQueue,
+                    currentWordIndex,
+                    batchReviewedCount
+                };
+                localStorage.setItem('ssc_blackbook_session_' + currentCategory, JSON.stringify(categorySessions[currentCategory]));
+            }
             localStorage.setItem('ssc_blackbook_db', JSON.stringify(db));
             localStorage.setItem('ssc_blackbook_missed', JSON.stringify(missedQueue));
             localStorage.setItem('ssc_blackbook_important_words', JSON.stringify(importantWords));
@@ -1147,7 +1330,6 @@
             localStorage.setItem('ssc_blackbook_daily_stats', JSON.stringify(dailyStats));
             localStorage.setItem('ssc_blackbook_batchSize', batchSize.toString());
             localStorage.setItem('ssc_blackbook_last_cat', currentCategory);
-            localStorage.setItem('ssc_blackbook_session_' + currentCategory, JSON.stringify(categorySessions[currentCategory]));
         }
 
         function saveToStorage(immediate = false) {
@@ -1160,10 +1342,66 @@
             }
         }
 
-        function getActiveSourceList(cat) {
-            if (cat === 'saved') return importantWords;
-            if (cat === 'forgot') return forgotWordsList;
-            return db[cat] || [];
+        // Per-Category Helpers for Saved & Forgot
+        function getCategorySpecialList(list, cat) {
+            const catWordSet = new Set((db[cat] || []).map(w => (w.word || '').toLowerCase().trim()));
+            return list.filter(item => {
+                if (item.cat) return item.cat === cat;
+                return catWordSet.has((item.word || '').toLowerCase().trim());
+            });
+        }
+
+        function getActiveFilteredList() {
+            if (activePillFilter === 'learnt') {
+                return (db[currentCategory] || []).filter(w => (w.streak || 0) >= 3);
+            }
+            if (activePillFilter === 'saved') {
+                return getCategorySpecialList(importantWords, currentCategory);
+            }
+            if (activePillFilter === 'forgot') {
+                return getCategorySpecialList(forgotWordsList, currentCategory);
+            }
+            return db[currentCategory] || [];
+        }
+
+        function setModeFilter(mode) {
+            if (activePillFilter === mode && currentQueue.length > 0) return;
+            activePillFilter = mode;
+            lastActionSnapshot = null;
+            visibleGridLimit = 40;
+            updatePillFilterUI();
+
+            if (mode === 'all') {
+                restoreNormalCategorySession(currentCategory);
+            } else {
+                startNextBatch();
+            }
+            renderSavedGrid();
+        }
+
+        function updatePillFilterUI() {
+            document.getElementById('btn-pill-all').classList.toggle('active-filter', activePillFilter === 'all');
+            document.getElementById('btn-pill-learnt').classList.toggle('active-filter', activePillFilter === 'learnt');
+            document.getElementById('btn-pill-saved').classList.toggle('active-filter', activePillFilter === 'saved');
+            document.getElementById('btn-pill-forgot').classList.toggle('active-filter', activePillFilter === 'forgot');
+
+            const catLabel = capitalize(currentCategory);
+            const titleEl = document.getElementById('bottomSectionTitle');
+            const labelEl = document.getElementById('current-cat-label');
+
+            if (activePillFilter === 'learnt') {
+                titleEl.innerText = `${catLabel} — Learnt Words (3/3)`;
+                labelEl.innerText = `${catLabel} • Learnt`;
+            } else if (activePillFilter === 'saved') {
+                titleEl.innerText = `${catLabel} — Saved Words`;
+                labelEl.innerText = `${catLabel} • Saved`;
+            } else if (activePillFilter === 'forgot') {
+                titleEl.innerText = `${catLabel} — Forgot Words`;
+                labelEl.innerText = `${catLabel} • Forgot`;
+            } else {
+                titleEl.innerText = `All ${catLabel} words`;
+                labelEl.innerText = catLabel;
+            }
         }
 
         function setBatchSize(size) {
@@ -1184,31 +1422,13 @@
             document.getElementById('pill-target').innerText = currentQueue.length || batchSize;
         }
 
-        function switchCategory(cat) {
-            currentCategory = cat;
-            lastActionSnapshot = null;
-            visibleGridLimit = 40;
-            document.getElementById('searchInput').value = '';
-            if (MAIN_CATS.includes(cat)) document.getElementById('uploadCatSelect').value = cat;
-
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            let activeIndex = ALL_TABS.indexOf(cat);
-            if (activeIndex > -1) document.querySelectorAll('.tab-btn')[activeIndex].classList.add('active');
-            document.getElementById('current-cat-label').innerText = capitalize(cat);
-
-            document.getElementById('bottomSectionTitle').innerText =
-                cat === 'saved' ? 'Saved Words (Important)' :
-                cat === 'forgot' ? 'Forgot Words (Practice List)' : 'All saved words';
-
-            updateBatchPillsUI();
-
+        function restoreNormalCategorySession(cat) {
             const today = getTodayDateStr();
             let savedSession = categorySessions[cat] || null;
             if (!savedSession) {
                 try { savedSession = JSON.parse(localStorage.getItem('ssc_blackbook_session_' + cat)); } catch (e) {}
             }
 
-            // Locked Batch Rule: Jab tak current batch poora nahi hota, laptop aur phone dono me wahi rahega
             if (
                 savedSession &&
                 Array.isArray(savedSession.currentQueue) &&
@@ -1223,7 +1443,6 @@
                 updateUIPills();
                 showNextWord();
             } else if (savedSession && savedSession.date === today && Array.isArray(savedSession.currentQueue) && savedSession.currentWordIndex >= savedSession.currentQueue.length) {
-                // Aaj ka batch poora ho chuka hai
                 currentQueue = savedSession.currentQueue;
                 currentWordIndex = savedSession.currentWordIndex;
                 batchReviewedCount = savedSession.batchReviewedCount || currentQueue.length;
@@ -1232,13 +1451,29 @@
             } else {
                 startNextBatch();
             }
+        }
+
+        function switchCategory(cat) {
+            if (!MAIN_CATS.includes(cat)) cat = 'synonyms';
+            currentCategory = cat;
+            activePillFilter = 'all';
+            lastActionSnapshot = null;
+            visibleGridLimit = 40;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('uploadCatSelect').value = cat;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            let activeIndex = MAIN_CATS.indexOf(cat);
+            if (activeIndex > -1) document.querySelectorAll('.tab-btn')[activeIndex].classList.add('active');
+
+            updatePillFilterUI();
+            updateBatchPillsUI();
+            restoreNormalCategorySession(cat);
             renderSavedGrid();
         }
 
         function capitalize(s) {
             if (s === 'oneword') return 'One Word';
-            if (s === 'saved') return 'Saved Words';
-            if (s === 'forgot') return 'Forgot Words';
             return s.charAt(0).toUpperCase() + s.slice(1);
         }
 
@@ -1249,9 +1484,9 @@
 
         function startNextBatch() {
             const today = getTodayDateStr();
-            let activeSet = getActiveSourceList(currentCategory);
 
-            if (MAIN_CATS.includes(currentCategory)) {
+            if (activePillFilter === 'all') {
+                let activeSet = db[currentCategory] || [];
                 let rawMissed = missedQueue[currentCategory] || [];
                 let normalizedMissed = rawMissed.map(m => typeof m === 'string' ? { word: m, forgotDate: '1970-01-01' } : m);
                 missedQueue[currentCategory] = normalizedMissed;
@@ -1261,10 +1496,9 @@
 
                 let eligiblePool = activeSet.filter(w => {
                     const key = (w.word || '').toLowerCase().trim();
-                    if ((w.streak || 0) >= 3) return false; // 3x Learnt
+                    if ((w.streak || 0) >= 3) return false;
                     if (todayForgotSet.has(key)) return false;
                     if ((w.streak || 0) > 0) {
-                        // Gap check: 1st -> +3 days, 2nd -> +5 days
                         if (w.nextDueDate && w.nextDueDate > today) return false;
                         if (!w.nextDueDate && w.lastRememberedDate === today) return false;
                     }
@@ -1279,7 +1513,6 @@
                 shuffle(dueRevisionWords);
                 shuffle(freshWords);
 
-                // Balanced mix: Past Forgot first -> ~35% Due Revision -> ~65% Fresh
                 const selected = [];
                 selected.push(...pastForgotWords.slice(0, batchSize));
                 const remainingAfterForgot = batchSize - selected.length;
@@ -1288,28 +1521,32 @@
                     selected.push(...dueRevisionWords.slice(0, dueTarget));
                     const remainingForFresh = batchSize - selected.length;
                     selected.push(...freshWords.slice(0, remainingForFresh));
-                    // Agar fresh kam padein toh bache hue due revision words bhar do
                     if (selected.length < batchSize && dueRevisionWords.length > dueTarget) {
                         selected.push(...dueRevisionWords.slice(dueTarget, dueTarget + (batchSize - selected.length)));
                     }
                 }
                 currentQueue = selected;
             } else {
-                let copyList = [...activeSet];
-                shuffle(copyList);
-                currentQueue = copyList.slice(0, batchSize);
+                // Learnt, Saved, or Forgot mode for currentCategory
+                let filteredList = [...getActiveFilteredList()];
+                shuffle(filteredList);
+                currentQueue = filteredList.slice(0, batchSize);
             }
 
             currentWordIndex = currentQueue.length > 0 ? 0 : -1;
             batchReviewedCount = 0;
             lastActionSnapshot = null;
-            categorySessions[currentCategory] = {
-                date: today,
-                currentQueue,
-                currentWordIndex,
-                batchReviewedCount
-            };
-            saveToStorage(true);
+
+            if (activePillFilter === 'all') {
+                categorySessions[currentCategory] = {
+                    date: today,
+                    currentQueue,
+                    currentWordIndex,
+                    batchReviewedCount
+                };
+                saveToStorage(true);
+            }
+
             updateUIPills();
             showNextWord();
         }
@@ -1336,13 +1573,14 @@
             const btn = document.getElementById('bookmarkBtn');
             const undoBtn = document.getElementById('undoBtn');
             const emptyUndoBtn = document.getElementById('emptyUndoBtn');
-            const canUndo = lastActionSnapshot && lastActionSnapshot.category === currentCategory;
+            const canUndo = lastActionSnapshot && lastActionSnapshot.category === currentCategory && lastActionSnapshot.mode === activePillFilter;
             if (undoBtn) undoBtn.disabled = !canUndo;
             if (emptyUndoBtn) emptyUndoBtn.style.display = canUndo ? 'inline-block' : 'none';
 
             if (!btn || currentWordIndex === -1 || currentWordIndex >= currentQueue.length) return;
             const currentWordObj = currentQueue[currentWordIndex];
-            const isSaved = importantWords.some(w => w.word.toLowerCase().trim() === (currentWordObj.word || '').toLowerCase().trim());
+            const key = (currentWordObj.word || '').toLowerCase().trim();
+            const isSaved = importantWords.some(w => (w.word || '').toLowerCase().trim() === key && (!w.cat || w.cat === currentCategory));
             btn.innerText = isSaved ? '★ Saved' : '☆ Save';
             btn.classList.toggle('saved', isSaved);
         }
@@ -1351,13 +1589,13 @@
             if (currentWordIndex === -1 || currentWordIndex >= currentQueue.length) return;
             const currentWordObj = currentQueue[currentWordIndex];
             const key = (currentWordObj.word || '').toLowerCase().trim();
-            const idx = importantWords.findIndex(w => (w.word || '').toLowerCase().trim() === key);
+            const idx = importantWords.findIndex(w => (w.word || '').toLowerCase().trim() === key && (!w.cat || w.cat === currentCategory));
             if (idx > -1) importantWords.splice(idx, 1);
-            else importantWords.unshift({ ...currentWordObj });
+            else importantWords.unshift({ ...currentWordObj, cat: currentCategory });
             saveToStorage();
             updateUIPills();
             updateBookmarkButtonUI();
-            if (currentCategory === 'saved') renderSavedGrid();
+            if (activePillFilter === 'saved') renderSavedGrid();
         }
 
         function showNextWord() {
@@ -1368,8 +1606,9 @@
             if (currentWordIndex === -1 || currentWordIndex >= currentQueue.length) {
                 card.style.display = 'none';
                 emptyState.style.display = 'flex';
-                let activeSet = getActiveSourceList(currentCategory);
-                if (MAIN_CATS.includes(currentCategory)) {
+
+                if (activePillFilter === 'all') {
+                    let activeSet = db[currentCategory] || [];
                     let normalizedMissed = (missedQueue[currentCategory] || []).map(m => typeof m === 'string' ? { word: m, forgotDate: '1970-01-01' } : m);
                     let todayForgotCount = normalizedMissed.filter(m => m.forgotDate === today).length;
                     let todayForgotSet = new Set(normalizedMissed.filter(m => m.forgotDate === today).map(m => m.word.toLowerCase().trim()));
@@ -1386,8 +1625,11 @@
                         ? `Aaj ke ${todayForgotCount} forgot word(s) kal ki date me aayenge. Naye words ke liye Next Batch dabayein.`
                         : (availableToday > 0 ? 'Click Next Batch to practice another random set.' : 'Aaj ke liye saare available words complete ho gaye!');
                 } else {
-                    document.getElementById('nextBatchBtn').style.display = activeSet.length > 0 ? 'inline-block' : 'none';
-                    document.getElementById('missedNote').innerText = activeSet.length > 0 ? 'Click Next Batch to revise again.' : 'No words added here yet.';
+                    let listLen = getActiveFilteredList().length;
+                    document.getElementById('nextBatchBtn').style.display = listLen > 0 ? 'inline-block' : 'none';
+                    document.getElementById('missedNote').innerText = listLen > 0
+                        ? 'Click Next Batch to revise this list again, or click "All" for normal study.'
+                        : `Is category mein abhi koi ${activePillFilter} word nahi hai.`;
                 }
                 updateBookmarkButtonUI();
                 return;
@@ -1397,12 +1639,24 @@
             emptyState.style.display = 'none';
 
             let wordItem = currentQueue[currentWordIndex];
-            if (MAIN_CATS.includes(currentCategory)) {
-                const liveItem = db[currentCategory].find(w => w.word === wordItem.word);
-                if (liveItem) wordItem.streak = liveItem.streak || 0;
+            const liveItem = db[currentCategory].find(w => w.word === wordItem.word);
+            if (liveItem) {
+                wordItem.streak = liveItem.streak || 0;
+                if (!wordItem.pronunciation && liveItem.pronunciation) wordItem.pronunciation = liveItem.pronunciation;
             }
 
             document.getElementById('card-word').innerText = wordItem.word || '-';
+
+            // Hindi Pronunciation Display
+            const pronEl = document.getElementById('card-pronunciation');
+            const pronText = (wordItem.pronunciation || wordItem.pron || '').trim();
+            if (pronText) {
+                pronEl.innerText = pronText.startsWith('(') ? pronText : `(${pronText})`;
+                pronEl.style.display = 'block';
+            } else {
+                pronEl.style.display = 'none';
+            }
+
             document.getElementById('card-part').innerText = wordItem.part ? `Part of Speech: ${wordItem.part}` : '';
             let streak = Math.min(3, wordItem.streak || 0);
             document.getElementById('card-streak').innerText = "●".repeat(streak) + "○".repeat(3 - streak);
@@ -1427,79 +1681,88 @@
             document.getElementById('show-btn').style.display = 'none';
         }
 
-        function handleResponse(remembered) {
-            if (currentWordIndex === -1 || currentWordIndex >= currentQueue.length) return;
-            const today = getTodayDateStr();
-            let currentObj = currentQueue[currentWordIndex];
-            let key = (currentObj.word || '').toLowerCase().trim();
-            let origItem = MAIN_CATS.includes(currentCategory) ? db[currentCategory].find(w => w.word === currentObj.word) : null;
+        let isAnimatingCard = false;
 
-            lastActionSnapshot = {
-                category: currentCategory,
-                word: currentObj.word,
-                prevWordState: origItem ? { ...origItem } : null,
-                prevMissed: JSON.parse(JSON.stringify(missedQueue[currentCategory] || [])),
-                prevForgotList: JSON.parse(JSON.stringify(forgotWordsList)),
-                prevIndex: currentWordIndex,
-                prevReviewed: batchReviewedCount,
-                prevDailyStats: { ...dailyStats }
-            };
+function handleResponse(remembered) {
+    if (isAnimatingCard || currentWordIndex === -1 || currentWordIndex >= currentQueue.length) return;
+    isAnimatingCard = true;
 
-            if (MAIN_CATS.includes(currentCategory)) {
-                let normalizedMissed = (missedQueue[currentCategory] || []).map(m => typeof m === 'string' ? { word: m, forgotDate: '1970-01-01' } : m);
-                if (origItem) {
-                    if (remembered) {
-                        origItem.streak = Math.min(3, (origItem.streak || 0) + 1);
-                        origItem.lastRememberedDate = today;
-                        // 1st Remembered -> +3 days gap, 2nd Remembered -> +5 days gap, 3rd -> Learnt
-                        if (origItem.streak === 1) origItem.nextDueDate = addDaysToTodayStr(3);
-                        else if (origItem.streak === 2) origItem.nextDueDate = addDaysToTodayStr(5);
-                        else origItem.nextDueDate = null;
-                        normalizedMissed = normalizedMissed.filter(m => m.word.toLowerCase().trim() !== key);
-                    } else {
-                        origItem.streak = 0;
-                        origItem.nextDueDate = null;
-                        origItem.lastRememberedDate = null;
-                        normalizedMissed = normalizedMissed.filter(m => m.word.toLowerCase().trim() !== key);
-                        normalizedMissed.push({ word: currentObj.word, forgotDate: today });
-                    }
-                }
-                missedQueue[currentCategory] = normalizedMissed;
-            }
+    const cardEl = document.getElementById('flashcard');
+    cardEl.classList.add(remembered ? 'slide-left' : 'slide-right');
 
-            // Auto-Remove from Forgot Words List when Remembered is pressed!
+    setTimeout(() => {
+        const today = getTodayDateStr();
+        let currentObj = currentQueue[currentWordIndex];
+        let key = (currentObj.word || '').toLowerCase().trim();
+        let origItem = db[currentCategory].find(w => w.word === currentObj.word);
+
+        lastActionSnapshot = {
+            category: currentCategory,
+            mode: activePillFilter,
+            word: currentObj.word,
+            prevWordState: origItem ? { ...origItem } : null,
+            prevMissed: JSON.parse(JSON.stringify(missedQueue[currentCategory] || [])),
+            prevForgotList: JSON.parse(JSON.stringify(forgotWordsList)),
+            prevIndex: currentWordIndex,
+            prevReviewed: batchReviewedCount,
+            prevDailyStats: { ...dailyStats }
+        };
+
+        let normalizedMissed = (missedQueue[currentCategory] || []).map(m => typeof m === 'string' ? { word: m, forgotDate: '1970-01-01' } : m);
+        if (origItem) {
             if (remembered) {
-                forgotWordsList = forgotWordsList.filter(w => (w.word || '').toLowerCase().trim() !== key);
-            } else if (!forgotWordsList.some(w => (w.word || '').toLowerCase().trim() === key)) {
-                forgotWordsList.unshift({ ...currentObj, streak: 0 });
+                origItem.streak = Math.min(3, (origItem.streak || 0) + 1);
+                origItem.lastRememberedDate = today;
+                if (origItem.streak === 1) origItem.nextDueDate = addDaysToTodayStr(3);
+                else if (origItem.streak === 2) origItem.nextDueDate = addDaysToTodayStr(5);
+                else origItem.nextDueDate = null;
+                normalizedMissed = normalizedMissed.filter(m => m.word.toLowerCase().trim() !== key);
+            } else {
+                origItem.streak = 0;
+                origItem.nextDueDate = null;
+                origItem.lastRememberedDate = null;
+                normalizedMissed = normalizedMissed.filter(m => m.word.toLowerCase().trim() !== key);
+                normalizedMissed.push({ word: currentObj.word, forgotDate: today });
             }
+        }
+        missedQueue[currentCategory] = normalizedMissed;
 
-            if (dailyStats.todayDate !== today) {
-                dailyStats.todayDate = today;
-                dailyStats.todayCount = 0;
-            }
-            if (dailyStats.lastActiveDate !== today) {
-                if (dailyStats.lastActiveDate && daysBetween(dailyStats.lastActiveDate, today) === 1) {
-                    dailyStats.streakDays = (dailyStats.streakDays || 0) + 1;
-                } else {
-                    dailyStats.streakDays = 1;
-                }
-                dailyStats.lastActiveDate = today;
-            }
-            dailyStats.todayCount = (dailyStats.todayCount || 0) + 1;
-
-            currentWordIndex++;
-            batchReviewedCount++;
-            saveToStorage();
-            updateUIPills();
-            renderSavedGrid();
-            showNextWord();
+        if (remembered) {
+            forgotWordsList = forgotWordsList.filter(w => !((w.word || '').toLowerCase().trim() === key && (!w.cat || w.cat === currentCategory)));
+        } else if (!forgotWordsList.some(w => (w.word || '').toLowerCase().trim() === key && (!w.cat || w.cat === currentCategory))) {
+            forgotWordsList.unshift({ ...currentObj, streak: 0, cat: currentCategory });
         }
 
+        if (dailyStats.todayDate !== today) {
+            dailyStats.todayDate = today;
+            dailyStats.todayCount = 0;
+        }
+        if (dailyStats.lastActiveDate !== today) {
+            if (dailyStats.lastActiveDate && daysBetween(dailyStats.lastActiveDate, today) === 1) {
+                dailyStats.streakDays = (dailyStats.streakDays || 0) + 1;
+            } else {
+                dailyStats.streakDays = 1;
+            }
+            dailyStats.lastActiveDate = today;
+        }
+        dailyStats.todayCount = (dailyStats.todayCount || 0) + 1;
+
+        currentWordIndex++;
+        batchReviewedCount++;
+        saveToStorage();
+        updateUIPills();
+        renderSavedGrid();
+
+        cardEl.classList.remove('slide-left', 'slide-right');
+        showNextWord();
+        isAnimatingCard = false;
+    }, 0);
+}
+
         function undoLastAction() {
-            if (!lastActionSnapshot || lastActionSnapshot.category !== currentCategory) return;
+            if (!lastActionSnapshot || lastActionSnapshot.category !== currentCategory || lastActionSnapshot.mode !== activePillFilter) return;
             const snap = lastActionSnapshot;
-            if (MAIN_CATS.includes(currentCategory) && snap.prevWordState) {
+            if (snap.prevWordState) {
                 const origItem = db[currentCategory].find(w => w.word === snap.word);
                 if (origItem) Object.assign(origItem, snap.prevWordState);
                 missedQueue[currentCategory] = snap.prevMissed;
@@ -1518,18 +1781,22 @@
 
         function removeFromSpecialList(section, wordText) {
             const key = wordText.toLowerCase().trim();
-            if (section === 'saved') importantWords = importantWords.filter(w => (w.word || '').toLowerCase().trim() !== key);
-            else if (section === 'forgot') forgotWordsList = forgotWordsList.filter(w => (w.word || '').toLowerCase().trim() !== key);
+            if (section === 'saved') {
+                importantWords = importantWords.filter(w => !((w.word || '').toLowerCase().trim() === key && (!w.cat || w.cat === currentCategory)));
+            } else if (section === 'forgot') {
+                forgotWordsList = forgotWordsList.filter(w => !((w.word || '').toLowerCase().trim() === key && (!w.cat || w.cat === currentCategory)));
+            }
             saveToStorage();
             updateUIPills();
             updateBookmarkButtonUI();
-            if (currentCategory === section) {
+            if (activePillFilter === section) {
                 startNextBatch();
-                renderSavedGrid();
             }
+            renderSavedGrid();
         }
 
         function processImportedArray(parsed, targetCat) {
+            if (!isAdminUser) return;
             if (!Array.isArray(parsed)) parsed = [parsed];
             let addedCount = 0;
             const existingSet = new Set((db[targetCat] || []).map(item => item.word.toLowerCase().trim()));
@@ -1538,7 +1805,9 @@
                 const key = item.word.toLowerCase().trim();
                 if (!existingSet.has(key)) {
                     db[targetCat].push({
-                        word: item.word, part: item.part || '', hindi: item.hindi || '',
+                        word: item.word,
+                        pronunciation: item.pronunciation || item.pron || '',
+                        part: item.part || '', hindi: item.hindi || '',
                         eng: item.eng || '', syn: item.syn || '', ant: item.ant || '',
                         ex: item.ex || '', streak: item.streak || 0,
                         nextDueDate: item.nextDueDate || null,
@@ -1555,6 +1824,7 @@
         }
 
         function importWords() {
+            if (!isAdminUser) return;
             const rawText = document.getElementById('bulkInput').value.trim();
             if (!rawText) return;
             try {
@@ -1565,6 +1835,7 @@
         }
 
         function importSectionJsonFile(input) {
+            if (!isAdminUser) return;
             const file = input.files[0];
             if (!file) return;
             const targetCat = document.getElementById('uploadCatSelect').value;
@@ -1618,15 +1889,18 @@
             tabs[1].innerText = `Idioms (${db.idioms.length})`;
             tabs[2].innerText = `One Word (${db.oneword.length})`;
             tabs[3].innerText = `Antonyms (${db.antonyms.length})`;
-            tabs[4].innerText = `Saved Words (${importantWords.length})`;
-            tabs[5].innerText = `Forgot Words (${forgotWordsList.length})`;
 
-            let activeSet = getActiveSourceList(currentCategory);
+            let activeSet = db[currentCategory] || [];
             let total = activeSet.length;
             let learnt = activeSet.filter(w => (w.streak || 0) >= 3).length;
-            document.getElementById('pill-due').innerText = MAIN_CATS.includes(currentCategory) ? (total - learnt) : total;
+            let catSavedCount = getCategorySpecialList(importantWords, currentCategory).length;
+            let catForgotCount = getCategorySpecialList(forgotWordsList, currentCategory).length;
+
+            document.getElementById('pill-due').innerText = total - learnt;
             document.getElementById('pill-saved').innerText = total;
             document.getElementById('pill-learnt').innerText = learnt;
+            document.getElementById('pill-cat-saved').innerText = catSavedCount;
+            document.getElementById('pill-cat-forgot').innerText = catForgotCount;
             document.getElementById('pill-reviewed').innerText = batchReviewedCount;
             document.getElementById('pill-target').innerText = currentQueue.length || batchSize;
             document.getElementById('pill-today-done').innerText = dailyStats.todayCount || 0;
@@ -1642,7 +1916,8 @@
             let query = document.getElementById('searchInput').value.toLowerCase().trim();
             container.innerHTML = '';
 
-            let activeSet = getActiveSourceList(currentCategory);
+            let activeSet = getActiveFilteredList();
+
             let filtered = activeSet.filter(item => {
                 if (!query) return true;
                 return (item.word || '').toLowerCase().includes(query) ||
@@ -1667,11 +1942,14 @@
                 let s = Math.min(3, item.streak || 0);
                 details += `<strong>Streak:</strong> ${"●".repeat(s)}${"○".repeat(3 - s)} (${s}/3)`;
 
-                const safeWord = (item.word || '').replace(/'/g, "\\'");
-                const removeBtnHtml = (currentCategory === 'saved' || currentCategory === 'forgot')
-                    ? `<button class="mini-remove-btn" onclick="removeFromSpecialList('${currentCategory}', '${safeWord}')">Remove</button>` : '';
+                const pronVal = (item.pronunciation || item.pron || '').trim();
+                const pronHtml = pronVal ? `<div class="grid-pron">(${pronVal.replace(/^\(|\)$/g, '')})</div>` : '';
 
-                card.innerHTML = `<div class="grid-word">${item.word}</div><div class="grid-detail">${details}</div>${removeBtnHtml}`;
+                const safeWord = (item.word || '').replace(/'/g, "\\'");
+                const removeBtnHtml = (activePillFilter === 'saved' || activePillFilter === 'forgot')
+                    ? `<button class="mini-remove-btn" onclick="removeFromSpecialList('${activePillFilter}', '${safeWord}')">Remove</button>` : '';
+
+                card.innerHTML = `<div class="grid-word">${item.word}</div>${pronHtml}<div class="grid-detail">${details}</div>${removeBtnHtml}`;
                 container.appendChild(card);
             });
 
@@ -1770,11 +2048,14 @@
                     revenue += Number(u.amountPaid || 0);
                 }
                 const uName = (u.profile && u.profile.name) || u.name || 'Student';
-                const uEmail = (u.profile && u.profile.email) || u.email || u.id;
+                const uEmail = (u.profile && u.profile.email) || u.email || '';
+                const uPhone = (u.profile && u.profile.phone) || '';
+                const uExam = (u.profile && u.profile.targetExam) || '';
+                const contactLine = [uEmail, uPhone, uExam].filter(Boolean).join(' • ') || u.id;
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td><strong>${uName}</strong><br><span style="color:var(--text-muted); font-size:0.76rem;">${uEmail}</span></td>
+                    <td><strong>${uName}</strong><br><span style="color:var(--text-muted); font-size:0.76rem;">${contactLine}</span></td>
                     <td><span class="badge b-${status}">${status}</span></td>
                     <td>₹${u.amountPaid || 0}${u.couponUsed ? `<br><small>(${u.couponUsed})</small>` : ''}</td>
                     <td>${u.paymentScreenshot ? `<button class="adm-btn adm-btn-outline view-ss-btn">View SS</button>` : '—'}</td>
@@ -1813,13 +2094,17 @@
         }
 
         function exportUsersCsv() {
-            const rows = [['Name', 'Email', 'Status', 'Amount Paid', 'Coupon', 'Created At']];
+            const rows = [['Name', 'Phone', 'Email', 'Target Exam', 'Status', 'Amount Paid', 'Coupon', 'Created At']];
             cachedAdminUsers.forEach(u => {
                 const uName = (u.profile && u.profile.name) || u.name || '';
+                const uPhone = (u.profile && u.profile.phone) || '';
                 const uEmail = (u.profile && u.profile.email) || u.email || '';
+                const uExam = (u.profile && u.profile.targetExam) || '';
                 rows.push([
                     `"${uName.replace(/"/g, '""')}"`,
+                    uPhone,
                     uEmail,
+                    `"${uExam.replace(/"/g, '""')}"`,
                     u.accessStatus || 'locked',
                     u.amountPaid || 0,
                     u.couponUsed || '',
@@ -1840,10 +2125,12 @@
             switchAuthMode,
             togglePasswordVisibility,
             handleEmailAuth,
-            handleGoogleLogin,
             handleForgotPassword,
             handleLogout,
             handleLogoutDirect,
+            openProfileModal,
+            closeProfileModal,
+            saveUserProfile,
             applyCouponCode,
             copyUpiId,
             handleScreenshotSelect,
@@ -1855,6 +2142,7 @@
             exportUsersCsv,
             manualCloudSync,
             switchCategory,
+            setModeFilter,
             setBatchSize,
             toggleSidebar,
             importSectionJsonFile,
@@ -1873,10 +2161,6 @@
         });
 
         // Boot App
-if (/FBAN|FBAV|Instagram|WhatsApp|Telegram|wv\)/i.test(navigator.userAgent)) {
-            const w = document.getElementById('inAppWarn');
-            if (w) w.style.display = 'block';
-        }
         startLiveClock();
         onAuthStateChanged(auth, (user) => {
             if (user) {
